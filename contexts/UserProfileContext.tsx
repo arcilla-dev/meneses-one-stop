@@ -60,7 +60,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
           .single(),
         supabase
           .from("student_profiles")
-          .select("full_name, program, year_section, student_number, phone, gender, age")
+          .select("program, year_section, student_number, phone, gender, age")
           .eq("id", user.id)
           .maybeSingle(),
       ]);
@@ -73,7 +73,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
           id: user.id,
           email: user.email ?? profileRes.data.email ?? "",
           avatar_url: profileRes.data.avatar_url ?? null,
-          full_name: studentRes.data?.full_name ?? profileRes.data.full_name ?? "",
+          full_name: profileRes.data.full_name ?? "",
           program: studentRes.data?.program ?? null,
           year_section: studentRes.data?.year_section ?? null,
           student_number: studentRes.data?.student_number ?? null,

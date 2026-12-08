@@ -138,136 +138,89 @@ export default function ProfileAndSettings() {
   };
 
   const handleSave = async () => {
-    if (!studentProfile || isSaving) return;
+  if (!studentProfile || isSaving) return;
 
-    // Validate everything before updating the database.
-    const fullName = formData.full_name.trim();
-    const newEmail = formData.email.trim().toLowerCase();
-    const currentEmail = studentProfile.email.trim().toLowerCase();
+  const fullName = formData.full_name.trim();
+  const newEmail = formData.email.trim().toLowerCase();
+  const currentEmail = studentProfile.email.trim().toLowerCase();
 
-    if (!fullName) {
-      alert("Full name cannot be empty.");
+ // if (!fullName) {
+   // alert("Full name cannot be empty.");
+   // return;
+  //}
+
+  if (!newEmail) {
+    alert("Email address cannot be empty.");
+    return;
+  }
+
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (!emailPattern.test(newEmail)) {
+    alert("Please enter a valid email address.");
+    return;
+  }
+
+  setIsSaving(true);
+
+  try {
+    // Send profile information to the server API
+    const response = await fetch("/api/student/profile", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        full_name: fullName,
+        gender: formData.gender.trim(),
+        age: formData.age,
+        phone: formData.phone.trim(),
+        program: formData.program.trim(),
+        year_section: formData.year_section.trim(),
+      }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      alert(result.error || "Failed to update profile.");
       return;
     }
 
-    if (!newEmail) {
-      alert("Email address cannot be empty.");
-      return;
-    }
+    // Preserve the existing Supabase Auth email update
+    if (newEmail !== currentEmail) {
+      const { error: emailError } = await supabase.auth.updateUser({
+        email: newEmail,
+      });
 
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!emailPattern.test(newEmail)) {
-      alert("Please enter a valid email address.");
-      return;
-    }
-
-    let parsedAge: number | null = null;
-
-    if (isStudent && formData.age.trim() !== "") {
-      parsedAge = Number(formData.age);
-
-      if (
-        !Number.isInteger(parsedAge) ||
-        parsedAge < 1 ||
-        parsedAge > 120
-      ) {
-        alert("Please enter a valid age between 1 and 120.");
-        return;
-      }
-    }
-
-    setIsSaving(true);
-
-    // These changes can succeed independently, so report partial failures clearly.
-    let profileSaved = false;
-    let studentInfoSaved = !isStudent;
-
-    try {
-      // 1. Save the name to profiles.
-      const { error: profileError } = await supabase
-        .from("profiles")
-        .update({ full_name: fullName })
-        .eq("id", studentProfile.id);
-
-      if (profileError) {
-        console.error("Profile update error:", profileError);
-        alert(`Failed to save your name: ${profileError.message}`);
-        return;
-      }
-
-      profileSaved = true;
-
-      // 2. Save student fields allowed by the current SQL grants.
-      if (isStudent) {
-        const { error: studentError } = await supabase
-          .from("student_profiles")
-          .update({
-            gender: formData.gender.trim() || null,
-            age: parsedAge,
-            phone: formData.phone.trim() || null,
-            program: formData.program.trim() || null,
-            year_section: formData.year_section.trim() || null,
-            })
-          .eq("id", studentProfile.id);
-
-        if (studentError) {
-          console.error("Student update error:", studentError);
-          alert(
-            `Your name was saved, but student information could not be saved: ${studentError.message}`
-          );
-          return;
-        }
-
-        studentInfoSaved = true;
-      }
-
-      // 3. Request email changes through Supabase Auth.
-      // Do not update profiles.email directly from the browser.
-      if (newEmail !== currentEmail) {
-        const { error: emailError } = await supabase.auth.updateUser({
-          email: newEmail,
-        });
-
-        if (emailError) {
-          console.error("Email update error:", emailError);
-
-          alert(
-            `Your name and allowed student information were saved, but the email change failed: ${emailError.message}`
-          );
-
-          await refreshUserData();
-          return;
-        }
-
-        // Supabase may require confirmation before the new email becomes active.
-        await refreshUserData();
-
-        alert(
-          "Your other profile changes were saved. The email change was requested. Please check your email for Supabase's confirmation instructions. Your displayed email may remain unchanged until confirmation."
-        );
-
-        // Keep editing open so the user can review the email state.
-        return;
-      }
-
-      // 4. Refresh the context so the UI shows saved database values.
       await refreshUserData();
 
-      if (profileSaved && studentInfoSaved) {
-        setIsEditing(false);
-        alert("Profile saved successfully.");
+      if (emailError) {
+        alert(
+          `Your profile was saved, but the email change failed: ${emailError.message}`
+        );
+        return;
       }
-    } catch (error) {
-      console.error("Unexpected profile save error:", error);
 
       alert(
-        "An unexpected error occurred while saving your profile. Please refresh your profile and check which changes were saved."
+        "Your profile was saved. Please check your email for confirmation instructions."
       );
-    } finally {
-      setIsSaving(false);
+      return;
     }
-  };
+
+    //await refreshUserData();
+    //setIsEditing(false);
+    //alert("Profile saved successfully.");
+    window.location.assign("/studentview/profile-and-settings?updated=1"); // Redirect to the same page with a query parameter to indicate success
+
+  } catch (error) {
+    console.error("Profile save error:", error);
+    alert("An unexpected error occurred while saving your profile.");
+  } finally {
+    setIsSaving(false);
+  }
+};
+
 
   const handleChangePassword = async () => {
     const newPassword = prompt(
