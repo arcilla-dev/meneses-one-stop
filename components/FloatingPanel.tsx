@@ -22,22 +22,25 @@ export default function FloatingPanel({ position, children }: FloatingPanelProps
     <>
       <div
         style={{ left: leftOf[position].shadow, transition }}
-        className="absolute top-[4.5vh] bottom-[1.5vh] rounded-[50px] w-[40%] bg-[#443760]"
+        className="hidden lg:block lg:absolute lg:top-[4.5vh] lg:bottom-[1.5vh] lg:rounded-[50px] lg:w-[40%] lg:bg-[#443760]"
       />
       <div
         style={{ left: leftOf[position].panel, transition }}
         className={`
           ${bodoniModa.className}
-          absolute top-[3vh] bottom-[3vh]
-          w-[40%]
-          rounded-[50px]
+          w-full flex-1
+          rounded-[28px] sm:rounded-[36px]
           bg-[#CD7BA4]/70
+          shadow-[5px_8px_0px_0px_#443760]
           flex flex-col
           items-center justify-center
-          gap-[2.5vh]
-          px-[4vw] py-[3vh]
+          gap-4
+          px-5 py-6 sm:gap-5 sm:px-8 sm:py-8
           text-white
           text-[clamp(1rem,1.25vw,2rem)]
+          lg:flex-none lg:absolute lg:top-[3vh] lg:bottom-[3vh]
+          lg:w-[40%] lg:rounded-[50px] lg:shadow-none
+          lg:gap-[2.5vh] lg:px-[4vw] lg:py-[3vh]
         `}
       >
         {children}

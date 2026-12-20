@@ -41,8 +41,9 @@ export default function IdentifierInput({
           className={`
             h-[clamp(2.75rem,5vh,4rem)] w-full
             rounded-[10px] border-none bg-[#C48AB2]
-            pl-5 pr-14 text-[#443760] outline-none
+            pl-4 pr-12 lg:pl-5 lg:pr-14 text-[#443760] outline-none
             text-[clamp(1rem,1.2vw,1.5rem)]
+            placeholder:text-[0.9rem] sm:placeholder:text-[1rem] lg:placeholder:text-[clamp(1rem,1.2vw,1.5rem)]
             font-['Times_New_Roman']
             ${shadowDirectionClass}
           `}
