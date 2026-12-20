@@ -5,12 +5,11 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { createClient } from "@/lib/client";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import { Dela_Gothic_One, Great_Vibes } from "next/font/google";
 import type { Role } from "@/contexts/UserProfileContext";
 import type { Office } from "@/lib/adminHome";
 import { useUnreadNotifications } from "@/hooks/useUnreadNotifications";
-
 
 const delaGothicOne = Dela_Gothic_One({
   weight: "400",
@@ -64,7 +63,7 @@ const ICON_SRC: Partial<Record<string, string>> = {
   "scholarship-programs": "/icons/scholarship-programs.png",
   "lsc-service-requests": "/icons/lsc-service-requests.png",
   "lsc-services": "/icons/services.png",
-  "create-admin": "/icons/user-round-plus.svg"
+  "create-admin": "/icons/user-round-plus.svg",
 };
 
 // Color of the icons when their row is active
@@ -143,7 +142,12 @@ const UnreadBadge = ({ count }: { count: number }) => {
   );
 };
 
-interface SidebarProps { open: boolean; role: Role; office: Office | null; }
+interface SidebarProps {
+  open: boolean;
+  role: Role;
+  office: Office | null;
+  onClose?: () => void;
+}
 
 interface NavLink {
   key: string;
@@ -221,11 +225,6 @@ const GROUPS: Record<string, NavLink[]> = {
   lsc: LSC_LINKS,
 };
 
-interface SidebarProps {
-  open: boolean;
-  role: Role;
-}
-
 // Look of each row: normal = dark plum with a lighter band on top, active = pink gradient
 const ROW_BASE =
   "flex items-center gap-4 px-8 py-3 w-full text-left transition-all " +
@@ -241,7 +240,7 @@ const isUnder = (pathname: string, href: string) =>
 const anyUnder = (pathname: string, links: NavLink[]) =>
   links.some(({ href }) => isUnder(pathname, href));
 
-const Sidebar = ({ open, role, office  }: SidebarProps) => {
+const Sidebar = ({ open, role, office, onClose }: SidebarProps) => {
   const router = useRouter();
   const pathname = usePathname();
   const supabase = createClient();
@@ -254,6 +253,12 @@ const Sidebar = ({ open, role, office  }: SidebarProps) => {
     )
   );
   const [confirmLogout, setConfirmLogout] = useState(false);
+
+  const closeOnMobile = () => {
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      onClose?.();
+    }
+  };
 
   // Auto-open a group only when navigation lands inside it.
   // A manual collapse on the current page is respected because pathname does not change.
@@ -301,16 +306,19 @@ const Sidebar = ({ open, role, office  }: SidebarProps) => {
   >;
 
   const navLinks =
-  role === "superadmin"
-    ? SUPERADMIN_LINKS
-    : role === "admin"
-      ? ADMIN_LINKS.filter((l) => !OFFICE_KEYS.includes(l.key) || l.key === office)
-      : STUDENT_LINKS;
+    role === "superadmin"
+      ? SUPERADMIN_LINKS
+      : role === "admin"
+        ? ADMIN_LINKS.filter((l) => !OFFICE_KEYS.includes(l.key) || l.key === office)
+        : STUDENT_LINKS;
 
   return (
     <aside
-      className={`relative flex flex-col shrink-0 shadow-2xl z-10 overflow-hidden transition-all duration-300 ease-in-out ${
-        open ? "w-[280px]" : "w-0"
+      aria-hidden={!open}
+      className={`fixed inset-0 z-50 flex h-[100dvh] w-full shrink-0 flex-col overflow-hidden shadow-2xl transition-all duration-300 ease-in-out lg:relative lg:inset-auto lg:z-10 lg:h-auto lg:translate-x-0 lg:opacity-100 ${
+        open
+          ? "translate-x-0 opacity-100 pointer-events-auto lg:w-[280px]"
+          : "-translate-x-full opacity-0 pointer-events-none lg:w-0"
       }`}
     >
       {/* Background photo (placeholder: change SIDEBAR_BG_IMAGE at the top) */}
@@ -324,7 +332,24 @@ const Sidebar = ({ open, role, office  }: SidebarProps) => {
       <div className="absolute inset-0 bg-[#3a2a55]/75" />
       <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(120,100,170,0.35)_0%,rgba(60,35,80,0.55)_100%)]" />
 
-      <nav className="relative z-10 flex-1 min-h-0 overflow-y-auto overflow-x-hidden flex flex-col gap-[10px] pt-4 pb-4 w-[280px] [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.3)_transparent]">
+      {/* Mobile-only top header with close button (hidden on desktop) */}
+      {onClose && (
+        <div className="relative z-10 flex shrink-0 items-center justify-between border-b border-white/15 px-6 py-3 lg:hidden">
+          <span className="font-['Times_New_Roman'] text-lg font-bold tracking-wide text-white">
+            Menu
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close sidebar"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#443760]/80 text-white transition hover:brightness-125"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+      )}
+
+      <nav className="relative z-10 flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain flex flex-col gap-[10px] pt-4 pb-4 w-full lg:w-[280px] [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.3)_transparent]">
         {navLinks.map((link) => {
           const isActive = pathname === link.href;
           const submenu = submenus[link.key];
@@ -348,7 +373,7 @@ const Sidebar = ({ open, role, office  }: SidebarProps) => {
                     <span className="tracking-wide">{link.label}</span>
                   </div>
                   <ChevronDown
-                    className={`w-5 h-5 transition-transform duration-200 ${
+                    className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
                       submenu.isRoute ? "text-[#3b2767]" : "text-[#C48AB2]"
                     } ${expanded ? "rotate-180" : ""}`}
                   />
@@ -363,6 +388,7 @@ const Sidebar = ({ open, role, office  }: SidebarProps) => {
                         <Link
                           key={item.key}
                           href={item.href}
+                          onClick={closeOnMobile}
                           className={`flex items-center gap-4 pl-12 pr-6 py-3 w-full text-left transition-all font-['Times_New_Roman'] font-bold text-[15px] text-white ${
                             itemActive ? ROW_ACTIVE : "bg-[#2e1b3e]/85 hover:brightness-125"
                           }`}
@@ -383,9 +409,14 @@ const Sidebar = ({ open, role, office  }: SidebarProps) => {
             <button
               key={link.key}
               type="button"
-              onClick={() =>
-                link.key === "logout" ? setConfirmLogout(true) : router.push(link.href)
-              }
+              onClick={() => {
+                if (link.key === "logout") {
+                  setConfirmLogout(true);
+                } else {
+                  router.push(link.href);
+                  closeOnMobile();
+                }
+              }}
               className={`${ROW_BASE} ${isActive ? ROW_ACTIVE : ROW_NORMAL} ${
                 link.key === "logout" ? "mt-auto" : ""
               }`}
@@ -401,7 +432,7 @@ const Sidebar = ({ open, role, office  }: SidebarProps) => {
       </nav>
 
       {/* Bottom branding on pink background */}
-      <div className="relative z-10 shrink-0 w-[280px] bg-[linear-gradient(180deg,#B98AB6_0%,#C99BC4_100%)] px-4 py-3 text-center text-white shadow-[0_-6px_12px_rgba(0,0,0,0.25)]">
+      <div className="relative z-10 shrink-0 w-full lg:w-[280px] bg-[linear-gradient(180deg,#B98AB6_0%,#C99BC4_100%)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-center text-white shadow-[0_-6px_12px_rgba(0,0,0,0.25)]">
         <div className={`${greatVibes.className} text-[34px] leading-none drop-shadow-md`}>
           Meneses Campus
         </div>

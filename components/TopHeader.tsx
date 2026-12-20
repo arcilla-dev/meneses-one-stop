@@ -77,49 +77,52 @@ const TopHeader = ({
     ? adminProfile?.avatar_url || DEFAULT_AVATAR
     : studentProfile?.avatar_url || DEFAULT_AVATAR;
 
-  // Shared styling for the three hamburger bars (absolutely positioned in a 60x50 button).
+  // Compact 44x44 hamburger bars on mobile, original 60x50 dimensions on lg+
   const barBase =
-    "absolute left-[10px] block w-[40px] h-[6px] rounded-[10px] bg-[#443760] " +
+    "absolute left-[7px] block w-[30px] h-[4px] rounded-[10px] bg-[#443760] " +
+    "lg:left-[10px] lg:w-[40px] lg:h-[6px] " +
     "shadow-[0px_3px_4px_0px_rgba(68,55,96,0.67)] " +
     "transition-all duration-300 ease-in-out motion-reduce:transition-none";
 
   return (
     <header
       className="
-      bg-[linear-gradient(90deg,#b477a1_0%,#996589_33.33%,#8578b0_66.67%,#473350_100%)] 
-      h-16 text-white 
-      flex items-center 
-      px-4 justify-between 
-      shrink-0 shadow-md 
-      z-20 relative
+        bg-[linear-gradient(90deg,#b477a1_0%,#996589_33.33%,#8578b0_66.67%,#473350_100%)]
+        h-16 text-white
+        flex items-center
+        px-3 sm:px-4 justify-between gap-2
+        shrink-0 shadow-md
+        z-20 relative
       "
     >
       {/* Left side: Hamburger & Logo */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 sm:gap-4 min-w-0">
         <button
           type="button"
           onClick={onToggleSidebar}
           aria-expanded={sidebarOpen}
           aria-label={sidebarOpen ? "Close menu" : "Open menu"}
-          className="relative w-[60px] h-[50px] cursor-pointer"
+          className="relative w-11 h-11 shrink-0 cursor-pointer lg:w-[60px] lg:h-[50px]"
         >
           <span
-            className={`${barBase} top-[10px] ${
-              sidebarOpen ? "translate-y-[12px] rotate-45" : ""
+            className={`${barBase} top-[11px] lg:top-[10px] ${
+              sidebarOpen ? "translate-y-[9px] lg:translate-y-[12px] rotate-45" : ""
             }`}
           />
           <span
-            className={`${barBase} top-[22px] ${sidebarOpen ? "scale-x-0 opacity-0" : ""}`}
+            className={`${barBase} top-[20px] lg:top-[22px] ${
+              sidebarOpen ? "scale-x-0 opacity-0" : ""
+            }`}
           />
           <span
-            className={`${barBase} top-[34px] ${
-              sidebarOpen ? "-translate-y-[12px] -rotate-45" : ""
+            className={`${barBase} top-[29px] lg:top-[34px] ${
+              sidebarOpen ? "-translate-y-[9px] lg:-translate-y-[12px] -rotate-45" : ""
             }`}
           />
         </button>
 
-        <div className="flex items-center gap-2">
-          <div className="w-12 h-12 rounded-full overflow-hidden">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="size-10 sm:size-12 shrink-0 rounded-full overflow-hidden">
             <img
               src="/mns-logo.png"
               alt="Bulacan State University Logo"
@@ -127,19 +130,19 @@ const TopHeader = ({
             />
           </div>
           <div
-            className={`flex flex-col hidden sm:flex ${
+            className={`hidden sm:flex flex-col min-w-0 ${
               isAdmin ? "font-['Times_New_Roman']" : ""
             }`}
           >
             <span
-              className={`text-[13px] font-bold leading-none text-white uppercase drop-shadow-sm ${
+              className={`text-[13px] font-bold leading-none text-white uppercase drop-shadow-sm whitespace-nowrap ${
                 isAdmin ? "tracking-wide" : "tracking-wider"
               }`}
             >
               Bulacan State University
             </span>
             <span
-              className={`text-[10px] uppercase mt-0.5 font-medium ${
+              className={`text-[10px] uppercase mt-0.5 font-medium whitespace-nowrap ${
                 isAdmin ? "tracking-wider text-white" : "tracking-widest text-gray-200"
               }`}
             >
@@ -149,14 +152,14 @@ const TopHeader = ({
         </div>
       </div>
 
-      {/* Center: Search Bar (filters the page you're on) */}
+      {/* Center: Search Bar (hidden on mobile, filters the page on md+) */}
       <form
         role="search"
         onSubmit={(e) => {
           e.preventDefault();
           runSearch(query);
         }}
-        className="flex-1 w-[20vw] max-w-[600px] hidden md:block mx-8"
+        className="hidden md:block md:flex-1 md:max-w-[600px] md:mx-8 min-w-0"
       >
         <div className="relative flex items-center">
           <input
@@ -194,8 +197,8 @@ const TopHeader = ({
       </form>
 
       {/* Right side: User Info & Avatar */}
-      <div className="flex items-center gap-3 shrink-0 mr-[5%]">
-        <div className="w-10 h-10 rounded-full bg-white overflow-hidden border-2 border-gray-200 cursor-pointer shadow-md shrink-0">
+      <div className="flex items-center gap-3 shrink-0 mr-0 lg:mr-[5%]">
+        <div className="size-9 sm:size-10 rounded-full bg-white overflow-hidden border-2 border-gray-200 cursor-pointer shadow-md shrink-0">
           <img src={avatarSrc} alt="User Avatar" className="w-full h-full object-cover" />
         </div>
 
