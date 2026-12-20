@@ -8,13 +8,12 @@ import { createClient } from "@/lib/client";
 import IdentifierInput from "../../../components/IdentifierInput";
 import FloatingPanel from "../../../components/FloatingPanel";
 import Toast from "../../../components/Toast";
-import { Dela_Gothic_One, Great_Vibes} from "next/font/google";
+import { Dela_Gothic_One, Great_Vibes } from "next/font/google";
 
-const greatVibes = Great_Vibes({  
+const greatVibes = Great_Vibes({
   weight: "400",
   subsets: ["latin"],
 });
-
 
 const delaGothicOne = Dela_Gothic_One({
   weight: "400",
@@ -140,10 +139,10 @@ export default function ResetPasswordPage() {
   );
 
   const flightPath =
-  "M -3 377 C 266 337 420 88 243 185 C 60 111 268 299 314 300 C 374 332 459 299 597 330";
+    "M -3 377 C 266 337 420 88 243 185 C 60 111 268 299 314 300 C 374 332 459 299 597 330";
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden">
+    <div className="isolate relative flex min-h-[100dvh] w-full flex-col overflow-x-hidden overflow-y-auto lg:block lg:min-h-screen lg:overflow-hidden">
       {toast && (
         <Toast
           message={toast.message}
@@ -152,8 +151,8 @@ export default function ResetPasswordPage() {
         />
       )}
 
-      {/* Background */}
-      <div className="relative w-full h-screen overflow-hidden">
+      {/* Background — fixed so it stays behind content */}
+      <div className="pointer-events-none fixed inset-0 -z-20 overflow-hidden">
         <Image
           src="/campus-bg.png"
           alt="Meneses Campus"
@@ -164,153 +163,193 @@ export default function ResetPasswordPage() {
         />
       </div>
 
-      <div className="w-full min-h-screen left-0 top-0 absolute opacity-75 bg-[radial-gradient(at_0%_0%,#CF9493_0%,#9B7675_20%,#FFA2D2_40%,#9F517A_60%,#DC62A1_80%,#FFA2D2_100%)]" />
+      {/* Color gradient overlay */}
+      <div className="pointer-events-none fixed inset-0 -z-10 opacity-75 bg-[radial-gradient(at_0%_0%,#CF9493_0%,#9B7675_20%,#FFA2D2_40%,#9F517A_60%,#DC62A1_80%,#FFA2D2_100%)]" />
 
+      {/* Dark rounded rectangle (behind logo and panel) */}
       <div
         className={`
-          absolute inset-0
+          pointer-events-none absolute inset-2 z-0 rounded-[28px] bg-black/25
+          transition-opacity duration-700 ease-out motion-reduce:transition-none
+          sm:inset-3 sm:rounded-[36px]
+          lg:left-[3vw] lg:right-[3vw] lg:top-[3vh] lg:bottom-[3vh] lg:rounded-[50px]
+          ${visible ? "opacity-100" : "opacity-0"}
+        `}
+      />
+
+      {/* Logo */}
+      <div className="relative z-20 flex shrink-0 items-center gap-2.5 px-5 pt-5 sm:gap-3 sm:px-7 sm:pt-7 lg:absolute lg:left-[4%] lg:top-[5%] lg:items-start lg:gap-[1vw] lg:p-0">
+        <Image
+          src="/mns-logo.png"
+          alt="Meneses logo"
+          width={100}
+          height={100}
+          className="size-[clamp(40px,11vw,54px)] shrink-0 lg:size-[clamp(50px,7vw,100px)]"
+        />
+        <div className="leading-tight text-white">
+          <div className="whitespace-nowrap font-['Times_New_Roman'] font-bold text-[clamp(0.78rem,3.5vw,1.25rem)] lg:text-[clamp(1.25rem,2vw,2.5rem)]">
+            BULACAN STATE UNIVERSITY
+          </div>
+          <div className="font-['Times_New_Roman'] text-[clamp(0.7rem,2.9vw,1rem)] lg:text-[clamp(1rem,1.75vw,2rem)]">
+            MENESES CAMPUS
+          </div>
+        </div>
+      </div>
+
+      {/* Main panel wrapper */}
+      <div
+        className={`
+          relative z-10 flex flex-1 flex-col
+          px-5 pt-3 pb-7 sm:px-7 sm:pt-4 sm:pb-8
           transition-all duration-700 ease-out motion-reduce:transition-none
+          lg:absolute lg:inset-0 lg:block lg:p-0
           ${visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"}
         `}
       >
-        <div className="absolute left-[3vw] right-[3vw] top-[3vh] bottom-[3vh] rounded-[50px] bg-black/25" />
-
-        <FloatingPanel position="right">
-          {checked && !ready ? (
-            /* Opened without a valid link, or the link expired */
-            <>
-              <div className="text-center">
-                <div className="font-['Times_New_Roman'] font-bold text-[clamp(1.25rem,2.5vw,3rem)]">
-                  Link expired
-                </div>
-                <div>
-                  This reset link is invalid or has expired. Request a new one
-                  to continue.
-                </div>
-              </div>
-
-              <button
-                onClick={() => router.push("/forgot-password")}
-                className="
-                  h-12 w-2/3 rounded-[10px] bg-[#443760]
-                  text-white cursor-pointer transition hover:brightness-110
-                  text-[clamp(1rem,1.15vw,2rem)]
-                  shadow-[5px_5px_0px_0px_rgba(68,55,96,0.50),12px_10px_4px_0px_rgba(0,0,0,0.20)]
-                "
-              >
-                REQUEST NEW LINK
-              </button>
-            </>
-          ) : (
-            <>
-              <div className="text-center">
-                <div className="font-['Times_New_Roman'] font-bold text-[clamp(1.25rem,2.5vw,3rem)]">
-                  Reset Password
-                </div>
-                <div>Choose a new password for your MCOS account</div>
-              </div>
-
-              {/* New Password */}
-              <IdentifierInput
-                uniqueIdentifier="createPassword"
-                inputLabel="New Password"
-                id="createPassword"
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="************"
-                shadowDirection="right"
-              >
-                {eyeButton}
-              </IdentifierInput>
-
-              <div className="text-sm">
-                <div className="flex flex-row items-center">
-                  <Image
-                    src={requirements.minLength ? "/passed-icon.png" : "/not-passed-icon.png"}
-                    alt="validation status"
-                    width={20}
-                    height={20}
-                  />
-                  At least 12 characters
+        <div className="flex w-full flex-1 flex-col lg:contents">
+          <FloatingPanel position="right">
+            {checked && !ready ? (
+              /* Opened without a valid link, or the link expired */
+              <>
+                <div className="text-center">
+                  <div className="font-['Times_New_Roman'] font-bold text-[1.75rem] leading-tight sm:text-[2rem] lg:text-[clamp(1.25rem,2.5vw,3rem)] lg:leading-normal">
+                    Link expired
+                  </div>
+                  <div className="mt-1 text-sm sm:text-base lg:mt-0 lg:text-[clamp(1rem,1.25vw,2rem)]">
+                    This reset link is invalid or has expired. Request a new one
+                    to continue.
+                  </div>
                 </div>
 
-                <div className="flex flex-row items-center">
-                  <Image
-                    src={(requirements.upperCase && requirements.lowerCase) ? "/passed-icon.png" : "/not-passed-icon.png"}
-                    alt="validation status"
-                    width={20}
-                    height={20}
-                  />
-                  At least one uppercase and lowercase letter
+                <button
+                  onClick={() => router.push("/forgot-password")}
+                  className="
+                    h-12 w-full sm:w-2/3 whitespace-nowrap rounded-[10px] bg-[#443760] px-4
+                    text-white cursor-pointer transition hover:brightness-110
+                    text-base lg:px-0 lg:text-[clamp(1rem,1.15vw,2rem)]
+                    shadow-[5px_5px_0px_0px_rgba(68,55,96,0.50),12px_10px_4px_0px_rgba(0,0,0,0.20)]
+                  "
+                >
+                  REQUEST NEW LINK
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="text-center">
+                  <div className="font-['Times_New_Roman'] font-bold text-[1.75rem] leading-tight sm:text-[2rem] lg:text-[clamp(1.25rem,2.5vw,3rem)] lg:leading-normal">
+                    Reset Password
+                  </div>
+                  <div className="mt-1 text-sm sm:text-base lg:mt-0 lg:text-[clamp(1rem,1.25vw,2rem)]">
+                    Choose a new password for your MCOS account
+                  </div>
                 </div>
 
-                <div className="flex flex-row items-center">
-                  <Image
-                    src={requirements.digit ? "/passed-icon.png" : "/not-passed-icon.png"}
-                    alt="validation status"
-                    width={20}
-                    height={20}
-                  />
-                  At least one number
-                </div>
-
-                <div className="flex flex-row items-center">
-                  <Image
-                    src={requirements.specialChar ? "/passed-icon.png" : "/not-passed-icon.png"}
-                    alt="validation status"
-                    width={20}
-                    height={20}
-                  />
-                  At least one special character
-                </div>
-              </div>
-
-              {/* Confirm Password */}
-              <div
-                className="contents"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") handleReset();
-                }}
-              >
+                {/* New Password */}
                 <IdentifierInput
-                  uniqueIdentifier="confirmPassword"
-                  inputLabel="Confirm Password"
-                  id="confirmPassword"
-                  type={showConfirmPassword ? "text" : "password"}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  uniqueIdentifier="createPassword"
+                  inputLabel="New Password"
+                  id="createPassword"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   placeholder="************"
                   shadowDirection="right"
                 >
-                  {eyeButton2}
+                  {eyeButton}
                 </IdentifierInput>
-              </div>
 
-              <p className={requirements.equality ? "text-sm text-[#00BF15]" : "text-sm text-[#671410]"}>
-                {requirements.equality ? "Password matched" : "Password does not match"}
-              </p>
+                <div className="w-full -my-1.5 space-y-1 text-xs leading-snug lg:my-0 lg:w-auto lg:space-y-0 lg:text-sm lg:leading-normal">
+                  <div className="flex flex-row items-center gap-1.5 lg:gap-0">
+                    <Image
+                      src={requirements.minLength ? "/passed-icon.png" : "/not-passed-icon.png"}
+                      alt="validation status"
+                      width={20}
+                      height={20}
+                      className="size-4 shrink-0 lg:size-5"
+                    />
+                    At least 12 characters
+                  </div>
 
-              <button
-                onClick={handleReset}
-                disabled={loading || !ready}
-                className="
-                  h-12 w-2/3 rounded-[10px] bg-[#443760]
-                  text-white cursor-pointer transition hover:brightness-110
-                  text-[clamp(1rem,1.15vw,2rem)]
-                  shadow-[5px_5px_0px_0px_rgba(68,55,96,0.50),12px_10px_4px_0px_rgba(0,0,0,0.20)]
-                  disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:brightness-100
-                "
-              >
-                {loading ? "SAVING..." : "UPDATE PASSWORD"}
-              </button>
-            </>
-          )}
-        </FloatingPanel>
+                  <div className="flex flex-row items-center gap-1.5 lg:gap-0">
+                    <Image
+                      src={(requirements.upperCase && requirements.lowerCase) ? "/passed-icon.png" : "/not-passed-icon.png"}
+                      alt="validation status"
+                      width={20}
+                      height={20}
+                      className="size-4 shrink-0 lg:size-5"
+                    />
+                    At least one uppercase and lowercase letter
+                  </div>
+
+                  <div className="flex flex-row items-center gap-1.5 lg:gap-0">
+                    <Image
+                      src={requirements.digit ? "/passed-icon.png" : "/not-passed-icon.png"}
+                      alt="validation status"
+                      width={20}
+                      height={20}
+                      className="size-4 shrink-0 lg:size-5"
+                    />
+                    At least one number
+                  </div>
+
+                  <div className="flex flex-row items-center gap-1.5 lg:gap-0">
+                    <Image
+                      src={requirements.specialChar ? "/passed-icon.png" : "/not-passed-icon.png"}
+                      alt="validation status"
+                      width={20}
+                      height={20}
+                      className="size-4 shrink-0 lg:size-5"
+                    />
+                    At least one special character
+                  </div>
+                </div>
+
+                {/* Confirm Password */}
+                <div
+                  className="contents"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") handleReset();
+                  }}
+                >
+                  <IdentifierInput
+                    uniqueIdentifier="confirmPassword"
+                    inputLabel="Confirm Password"
+                    id="confirmPassword"
+                    type={showConfirmPassword ? "text" : "password"}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="************"
+                    shadowDirection="right"
+                  >
+                    {eyeButton2}
+                  </IdentifierInput>
+                </div>
+
+                <p className={`-my-2 text-center text-xs leading-none lg:my-0 lg:text-sm lg:leading-normal ${requirements.equality ? "text-[#00BF15]" : "text-[#671410]"}`}>
+                  {requirements.equality ? "Password matched" : "Password does not match"}
+                </p>
+
+                <button
+                  onClick={handleReset}
+                  disabled={loading || !ready}
+                  className="
+                    h-12 w-full sm:w-2/3 whitespace-nowrap rounded-[10px] bg-[#443760] px-4
+                    text-white cursor-pointer transition hover:brightness-110
+                    text-base lg:px-0 lg:text-[clamp(1rem,1.15vw,2rem)]
+                    shadow-[5px_5px_0px_0px_rgba(68,55,96,0.50),12px_10px_4px_0px_rgba(0,0,0,0.20)]
+                    disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:brightness-100
+                  "
+                >
+                  {loading ? "SAVING..." : "UPDATE PASSWORD"}
+                </button>
+              </>
+            )}
+          </FloatingPanel>
+        </div>
       </div>
 
-      {/* Paper Plane flying along its trail, ending aimed at the LOGIN button */}
-      <div className="pointer-events-none absolute left-0 top-[-4%] w-[78vw]">
+      {/* Paper Plane flying along its trail — hidden on mobile, visible on lg+ */}
+      <div className="pointer-events-none hidden lg:block lg:absolute lg:left-0 lg:top-[-4%] lg:w-[78vw]">
         <svg
           viewBox="0 0 1000 500"
           className="h-auto w-full overflow-visible"
@@ -382,39 +421,19 @@ export default function ResetPasswordPage() {
           </g>
         </svg>
       </div>
-    
 
-    {/* Tagline: its right edge is pinned just left of the login card */}
-    <div className="absolute bottom-[9%] right-[45%] w-max text-right text-white text-[clamp(1.5rem,4.2vw,5rem)]">
-      <div className={`${greatVibes.className} leading-none`}>
-        Recovery is
-      </div>
+      {/* Tagline: hidden on mobile, pinned just left of the panel on lg+ */}
+      <div className="hidden lg:block lg:absolute lg:bottom-[9%] lg:right-[45%] lg:w-max lg:text-right lg:text-white lg:text-[clamp(1.5rem,4.2vw,5rem)]">
+        <div className={`${greatVibes.className} leading-none`}>
+          Recovery is
+        </div>
 
-      <div className={`${greatVibes.className} leading-none`}>
-        One Step Away
-      </div>
+        <div className={`${greatVibes.className} leading-none`}>
+          One Step Away
+        </div>
 
-      <div className={`${delaGothicOne.className} text-[1.1em] leading-none`}>
-        From Completion.
-      </div>
-    </div>
-
-      {/* Logo */}
-      <div className="absolute left-[4%] top-[5%] flex items-start gap-[1vw]">
-        <Image
-          src="/mns-logo.png"
-          alt="Meneses logo"
-          width={100}
-          height={100}
-          className="size-[clamp(50px,7vw,100px)]"
-        />
-        <div className="text-white">
-          <div className="font-['Times_New_Roman'] font-bold text-[clamp(1.25rem,2vw,2.5rem)]">
-            BULACAN STATE UNIVERSITY
-          </div>
-          <div className="font-['Times_New_Roman'] text-[clamp(1rem,1.75vw,2rem)]">
-            MENESES CAMPUS
-          </div>
+        <div className={`${delaGothicOne.className} text-[1.1em] leading-none`}>
+          From Completion.
         </div>
       </div>
     </div>
