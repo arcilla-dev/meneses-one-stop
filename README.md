@@ -10,6 +10,7 @@ Meneses Campus One-Stop is the centralized online student service portal for **B
 
 - [Features](#features)
 - [User Roles & Access Control](#user-roles--access-control)
+- [Test Users](#test-users)
 - [Tech Stack](#tech-stack)
 - [Project Structure](#project-structure)
 - [Getting Started](#getting-started)
@@ -50,6 +51,21 @@ Access permissions are enforced directly at the database level via **Supabase Ro
 | **Student** | Default authenticated user (`profiles.role = 'student'`) | Student portal routes; read/create access scoped strictly to their own rows (`auth.uid()`). |
 | **Admin** | `profiles.role = 'admin'` with `profiles.office` set (`registrar`, `infirmary`, `scholarship`, or `lsc`) | Admin dashboard and management pages for their assigned office. |
 | **Superadmin** | `profiles.role = 'superadmin'` | Full admin access across all offices, cross-office overview, and staff account creation. |
+
+---
+
+## Test Users
+
+- **Students:** Student accounts can be created directly on your own through the portal's sign-up flow.
+- **Staff & Superadmin Accounts:** Use the following credentials to test office-specific admin dashboards and superadmin privileges:
+
+| Role / Office | Email | Password |
+| :--- | :--- | :--- |
+| **Admin — Registrar** | `admin@gmail.com` | `test123` |
+| **Admin — Infirmary** | `adminv2@gmail.com` | `test1234` |
+| **Admin — Scholarship** | `adminv3@gmail.com` | `test1234` |
+| **Admin — LSC** | `adminv4@gmail.com` | `test1234` |
+| **Superadmin** | `superadmin@gmail.com` | `test123` |
 
 ---
 
