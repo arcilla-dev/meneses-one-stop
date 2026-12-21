@@ -33,15 +33,15 @@ const ICON_MAP: Record<string, React.ElementType> = {
 const getIconForType = (type: string) => ICON_MAP[type] ?? FileText;
 
 /* ---------- Shared UI tokens (identical across all pages) ---------- */
-const NAV_BTN =
-  "flex h-14 w-full items-center justify-center rounded-lg border-2 border-[#956084] px-3 text-center text-sm leading-tight tracking-wide shadow-sm transition hover:brightness-105 active:scale-95 md:h-16 md:text-base";
+const NAV_BTN_BASE =
+  "flex h-12 sm:h-14 items-center justify-center rounded-lg border-2 border-[#956084] px-3 text-center text-sm leading-tight tracking-wide shadow-sm transition hover:brightness-105 active:scale-95 md:h-16 md:text-base";
 const TAB_INACTIVE = "bg-[#D8ABCA] text-[#39265f]";
 const TAB_ACTIVE =
   "bg-[#956084] text-white ring-2 ring-offset-2 ring-[#39265f]/30";
 const CARD_TITLE = "text-base font-bold text-[#39265f] sm:text-lg";
 const CARD_TEXT = "text-sm text-[#6d5b7a]";
 const ICON_BADGE =
-  "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#956084] bg-[#c48ab2]/70 sm:h-14 sm:w-14";
+  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#956084] bg-[#c48ab2]/70 sm:h-14 sm:w-14";
 
 const timeAgo = (iso: string) => {
   const minutes = Math.floor(
@@ -114,41 +114,41 @@ export default function AnnouncementsPage() {
   }, [announcements, query, sort]);
 
   return (
-    <div className="relative min-h-screen flex-1 overflow-y-auto bg-[#ffd9e8] p-4 md:p-8">
+    <div className="relative flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain bg-[#ffd9e8] p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:p-8">
       {/* Background logo */}
       <div
         aria-hidden="true"
         className="pointer-events-none sticky top-0 z-0 h-0"
       >
-        <div className="absolute left-0 top-0 flex h-screen w-full items-center justify-center overflow-hidden">
+        <div className="absolute left-0 top-0 flex h-[calc(100dvh-4rem)] lg:h-screen w-full items-center justify-center overflow-hidden">
           <img
             src="/icons/announce-bg.png"
             alt=""
-            className="h-[90vh] w-auto max-w-none -translate-y-[4%] select-none opacity-25"
+            className="w-[85vw] max-w-[420px] h-auto sm:h-[75vh] sm:w-auto sm:max-w-none lg:h-[90vh] -translate-y-[4%] select-none opacity-25"
           />
         </div>
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-6xl">
         {/* Header */}
-        <div className="flex items-center gap-4 text-[#39265f]">
+        <div className="flex items-center gap-3 sm:gap-4 text-[#39265f]">
           <Image
             src="/icons/announcement-icon.png"
             alt="Announcements"
             width={56}
             height={56}
-            className="h-12 w-12 shrink-0 object-contain sm:h-14 sm:w-14"
+            className="h-10 w-10 shrink-0 object-contain sm:h-14 sm:w-14"
           />
 
-          <div>
+          <div className="min-w-0">
             <h1
-              className={`${delaGothicOne.className} text-3xl tracking-wide md:text-5xl`}
+              className={`${delaGothicOne.className} text-[1.2rem] leading-tight sm:text-3xl tracking-wide md:text-5xl md:leading-normal break-words`}
             >
               Announcements
             </h1>
 
             <p
-              className="mt-1 text-sm tracking-widest text-[#6d5b7a]"
+              className="mt-0.5 sm:mt-1 text-xs sm:text-sm tracking-wide sm:tracking-widest text-[#6d5b7a]"
               style={{ fontFamily: "Georgia, serif" }}
             >
               Official announcements from different offices
@@ -169,14 +169,14 @@ export default function AnnouncementsPage() {
           <div className="h-[2px] flex-1 rounded-full bg-[#39265f]" />
         </div>
 
-        {/* Sort and search controls (same grid + button size as the tab rows) */}
-        <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4 md:mb-6 md:gap-4">
-          <div className="relative w-full">
+        {/* Sort and search controls (compact row on mobile, 4-col grid on sm+) */}
+        <div className="mb-4 grid grid-cols-[1fr_auto] gap-2.5 sm:grid-cols-4 sm:gap-3 md:mb-6 md:gap-4">
+          <div className="relative min-w-0 w-full">
             <select
               aria-label="Sort announcements"
               value={sort}
               onChange={(e) => setSort(e.target.value as SortOption)}
-              className={`${delaGothicOne.className} h-14 w-full appearance-none rounded-lg border-2 border-[#956084] py-0 pl-4 pr-10 text-sm tracking-wide shadow-sm focus:outline-none focus:ring-2 focus:ring-[#39265f]/30 md:h-16 md:text-base ${TAB_ACTIVE}`}
+              className={`${delaGothicOne.className} h-12 sm:h-14 w-full appearance-none rounded-lg border-2 border-[#956084] py-0 pl-3.5 pr-9 sm:pl-4 sm:pr-10 text-xs sm:text-sm tracking-wide shadow-sm focus:outline-none focus:ring-2 focus:ring-[#39265f]/30 md:h-16 md:text-base ${TAB_ACTIVE}`}
             >
               {SORT_OPTIONS.map((option) => (
                 <option
@@ -190,9 +190,8 @@ export default function AnnouncementsPage() {
             </select>
 
             <ChevronDown
-              size={22}
               strokeWidth={2.5}
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white"
+              className="pointer-events-none absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 h-5 w-5 sm:h-[22px] sm:w-[22px] text-white"
             />
           </div>
 
@@ -204,11 +203,11 @@ export default function AnnouncementsPage() {
               setShowSearch((prev) => !prev);
               if (showSearch) setQuery("");
             }}
-            className={`${NAV_BTN} sm:col-start-4 ${
+            className={`${NAV_BTN_BASE} w-12 sm:w-full sm:col-start-4 ${
               showSearch ? TAB_ACTIVE : TAB_INACTIVE
             }`}
           >
-            <Search size={24} strokeWidth={2.5} />
+            <Search className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
           </button>
         </div>
 
@@ -220,7 +219,7 @@ export default function AnnouncementsPage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search announcements..."
             autoFocus
-            className="mb-4 w-full rounded-lg border-2 border-[#956084] bg-[#fff0f6]/90 px-4 py-3 text-base text-[#39265f] placeholder:text-[#6d5b7a]/70 focus:outline-none focus:ring-2 focus:ring-[#956084]/50"
+            className="mb-4 w-full rounded-lg border-2 border-[#956084] bg-[#fff0f6]/90 px-4 py-2.5 sm:py-3 text-base text-[#39265f] placeholder:text-[#6d5b7a]/70 focus:outline-none focus:ring-2 focus:ring-[#956084]/50"
           />
         )}
 
@@ -247,7 +246,7 @@ export default function AnnouncementsPage() {
               : "No announcements yet."}
           </p>
         ) : (
-          <div className="flex max-h-[60vh] flex-col gap-3 overflow-y-auto pr-1 sm:pr-2">
+          <div className="flex max-h-[60dvh] lg:max-h-[60vh] flex-col gap-2.5 sm:gap-3 overflow-y-auto overscroll-contain pr-1 sm:pr-2">
             {visibleAnnouncements.map((item) => {
               const Icon = getIconForType(item.announcement_type);
               const isExpanded = expandedId === item.id;
@@ -260,32 +259,42 @@ export default function AnnouncementsPage() {
                   onClick={() =>
                     setExpandedId(isExpanded ? null : item.id)
                   }
-                  className="flex w-full items-start justify-between gap-3 rounded-lg border-2 border-[#c48ab2] bg-[#fbe6f0]/90 p-3 text-left shadow-sm transition hover:border-[#956084] hover:brightness-[0.98] active:scale-[0.99] sm:gap-4 sm:p-4"
+                  className="flex w-full items-start gap-3 rounded-lg border-2 border-[#c48ab2] bg-[#fbe6f0]/90 p-3 text-left shadow-sm transition hover:border-[#956084] hover:brightness-[0.98] active:scale-[0.99] sm:gap-4 sm:p-4"
                 >
-                  <div
-                    className={`flex min-w-0 gap-3 sm:gap-4 ${
-                      isExpanded ? "items-start" : "items-center"
-                    }`}
-                  >
-                    <div className={ICON_BADGE}>
-                      <Icon
-                        size={24}
-                        className="text-[#39265f] sm:h-7 sm:w-7"
-                      />
-                    </div>
+                  <div className={ICON_BADGE}>
+                    <Icon
+                      size={20}
+                      className="text-[#39265f] sm:h-7 sm:w-7"
+                    />
+                  </div>
 
-                    <div className="flex min-w-0 flex-col">
-                      <h3
-                        className={`mb-1 ${CARD_TITLE} ${
-                          isExpanded ? "" : "line-clamp-2"
-                        }`}
-                        style={{ fontFamily: "Georgia, serif" }}
-                      >
-                        {item.title}
-                      </h3>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <div className="flex items-start justify-between gap-2 sm:block">
+                        <h3
+                          className={`mb-0.5 sm:mb-1 min-w-0 break-words ${CARD_TITLE} ${
+                            isExpanded ? "" : "line-clamp-2"
+                          }`}
+                          style={{ fontFamily: "Georgia, serif" }}
+                        >
+                          {item.title}
+                        </h3>
+
+                        <div className="flex shrink-0 items-center gap-1 pt-0.5 sm:hidden">
+                          <span className="whitespace-nowrap text-[11px] font-semibold text-[#39265f]">
+                            {timeAgo(item.created_at)}
+                          </span>
+                          <ChevronDown
+                            size={16}
+                            className={`text-[#6d5b7a] transition-transform ${
+                              isExpanded ? "rotate-180" : ""
+                            }`}
+                          />
+                        </div>
+                      </div>
 
                       <p
-                        className={`${CARD_TEXT} ${
+                        className={`break-words ${CARD_TEXT} ${
                           isExpanded ? "" : "line-clamp-2"
                         }`}
                       >
@@ -293,24 +302,24 @@ export default function AnnouncementsPage() {
                       </p>
 
                       {isExpanded && item.office && (
-                        <p className="mt-3 text-sm font-bold text-[#39265f]">
+                        <p className="mt-2.5 sm:mt-3 text-sm font-bold text-[#39265f] break-words">
                           From: {item.office}
                         </p>
                       )}
                     </div>
-                  </div>
 
-                  <div className="flex shrink-0 flex-col items-end gap-2">
-                    <span className="text-right text-xs font-semibold text-[#39265f] sm:text-sm">
-                      {timeAgo(item.created_at)}
-                    </span>
+                    <div className="hidden sm:flex shrink-0 flex-col items-end gap-2">
+                      <span className="whitespace-nowrap text-right text-sm font-semibold text-[#39265f]">
+                        {timeAgo(item.created_at)}
+                      </span>
 
-                    <ChevronDown
-                      size={18}
-                      className={`text-[#6d5b7a] transition-transform ${
-                        isExpanded ? "rotate-180" : ""
-                      }`}
-                    />
+                      <ChevronDown
+                        size={18}
+                        className={`text-[#6d5b7a] transition-transform ${
+                          isExpanded ? "rotate-180" : ""
+                        }`}
+                      />
+                    </div>
                   </div>
                 </button>
               );
@@ -318,7 +327,7 @@ export default function AnnouncementsPage() {
           </div>
         )}
 
-        <div className="pb-8" />
+        <div className="pb-2 sm:pb-8" />
       </div>
     </div>
   );

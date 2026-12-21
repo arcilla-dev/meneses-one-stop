@@ -39,7 +39,8 @@ const greatVibes = Great_Vibes({ weight: "400", subsets: ["latin"] });
 const pad = (n: number) => n.toString().padStart(2, "0");
 
 const cardClass =
-  "flex items-center gap-5 rounded-xl border-2 border-[#d9a9c9]/70 p-4 shadow-lg " +
+  "flex flex-col justify-center gap-1 rounded-xl border-2 border-[#d9a9c9]/70 p-2.5 sm:p-3.5 shadow-lg min-w-0 " +
+  "xl:flex-row xl:items-center xl:justify-start xl:gap-5 xl:p-4 " +
   "bg-[linear-gradient(90deg,rgba(68,55,96,0.75)_0%,rgba(68,55,96,0.75)_50%,rgba(43,9,20,0.75)_100%)]";
 
 // profiles.office values that mean "superadmin" (an empty office counts too, but only when the profile row loaded).
@@ -81,7 +82,7 @@ const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
 const chipClass = (active: boolean) =>
-  `rounded-full border px-3 py-1 text-xs font-bold transition ${
+  `whitespace-nowrap rounded-full border px-2.5 py-1 sm:px-3 text-xs font-bold transition ${
     active ? "border-[#443760] bg-[#443760] text-white" : "border-[#d9a9c9] bg-white/70 text-[#443760] hover:bg-white"
   }`;
 
@@ -109,10 +110,10 @@ function FilterBar<T extends string>({
           value={query}
           onChange={(e) => onQuery(e.target.value)}
           placeholder={placeholder}
-          className="w-full rounded-md border border-[#d9a9c9] bg-white/80 py-2 pl-9 pr-3 text-sm text-[#39265f] outline-none focus:border-[#6d5b7a]"
+          className="w-full rounded-md border border-[#d9a9c9] bg-white/80 py-2 pl-9 pr-3 text-base sm:text-sm text-[#39265f] outline-none focus:border-[#6d5b7a]"
         />
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5 sm:gap-2">
         {statuses.map((s) => (
           <button key={s} type="button" onClick={() => onStatus(s)} className={chipClass(status === s)}>
             {s}
@@ -223,8 +224,8 @@ function LscSection({
       />
 
       <div ref={requestsRef} className="scroll-mt-4">
-        <section className="rounded-xl border border-[#d9a9c9]/60 bg-[linear-gradient(180deg,#F5DCEC_0%,#E8C4DC_100%)] p-4 shadow-md md:p-5">
-          <h2 className="mb-3 text-center text-xl font-bold text-[#443760] md:text-2xl" style={serif}>
+        <section className="rounded-xl border border-[#d9a9c9]/60 bg-[linear-gradient(180deg,#F5DCEC_0%,#E8C4DC_100%)] p-3.5 shadow-md sm:p-4 md:p-5">
+          <h2 className="mb-3 text-center text-lg sm:text-xl font-bold text-[#443760] md:text-2xl" style={serif}>
             Recent Requests
           </h2>
 
@@ -252,38 +253,42 @@ function LscSection({
           {loading ? (
             <div className="h-40 animate-pulse rounded-lg bg-[#c897b9]/50" aria-busy="true" />
           ) : filtered.length === 0 ? (
-            <p className="py-6 text-center text-[#6d5b7a]" style={serif}>
+            <p className="py-6 text-center text-sm sm:text-base text-[#6d5b7a]" style={serif}>
               {rows.length === 0 ? "No print requests yet." : "No requests match the current filters."}
             </p>
           ) : (
-            <div className="flex max-h-[520px] flex-col gap-1 overflow-y-auto pr-1">
+            <div className="flex max-h-[520px] flex-col gap-1.5 sm:gap-1 overflow-y-auto pr-1">
               {filtered.slice(0, limit).map((r, i) => (
                 <Link
                   key={r.id}
                   href={LSC_REQUESTS_HREF}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2 transition hover:brightness-95 ${
+                  className={`flex items-center gap-2.5 sm:gap-3 rounded-lg px-2.5 py-2 sm:px-3 transition hover:brightness-95 ${
                     i % 2 === 0 ? "bg-[#C48AB2]" : "bg-[#DDB3D0]"
                   }`}
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#a686b3] to-[#6d5b7a] shadow-inner">
-                    <Printer size={20} className="text-white" />
+                  <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#a686b3] to-[#6d5b7a] shadow-inner">
+                    <Printer size={18} className="text-white sm:h-5 sm:w-5" />
                   </div>
-                  <div className="min-w-0 flex-1" style={serif}>
-                    <p className="truncate text-sm font-bold text-[#39265f] md:text-base">
-                      {r.request_number} · {r.student_name}
-                    </p>
-                    <p className="truncate text-xs text-[#39265f]/80">
-                      {r.program_year_section || "—"} · {r.pages} pg · {r.paper_size} · {r.color}
-                    </p>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+                    <div className="min-w-0 flex-1" style={serif}>
+                      <p className="line-clamp-2 sm:truncate text-sm font-bold leading-snug text-[#39265f] md:text-base">
+                        {r.request_number} · {r.student_name}
+                      </p>
+                      <p className="truncate text-xs text-[#39265f]/80">
+                        {r.program_year_section || "—"} · {r.pages} pg · {r.paper_size} · {r.color}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 sm:contents">
+                      <span
+                        className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] sm:text-[11px] font-bold ${STATUS_STYLE[r.status] ?? ""}`}
+                      >
+                        {r.status}
+                      </span>
+                      <span className="shrink-0 text-[11px] sm:text-xs text-[#39265f]/80 sm:text-[#39265f]" style={serif}>
+                        {fmtDate(r.created_at)}
+                      </span>
+                    </div>
                   </div>
-                  <span
-                    className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold ${STATUS_STYLE[r.status] ?? ""}`}
-                  >
-                    {r.status}
-                  </span>
-                  <span className="hidden shrink-0 text-xs text-[#39265f] sm:inline" style={serif}>
-                    {fmtDate(r.created_at)}
-                  </span>
                   <ChevronRight size={18} className="shrink-0 text-[#39265f]" />
                 </Link>
               ))}
@@ -294,7 +299,7 @@ function LscSection({
             <button
               type="button"
               onClick={() => setLimit((l) => l + LSC_PAGE_SIZE)}
-              className="mx-auto mt-3 block rounded-full border border-[#6d5b7a] px-4 py-1 text-sm font-bold text-[#443760] transition hover:bg-white/60"
+              className="mx-auto mt-3 block rounded-full border border-[#6d5b7a] px-4 py-1.5 text-xs sm:text-sm font-bold text-[#443760] transition hover:bg-white/60"
             >
               Show more ({filtered.length - limit} remaining)
             </button>
@@ -436,8 +441,8 @@ function ScholarshipSection({
       />
 
       <div ref={requestsRef} className="scroll-mt-4">
-        <section className="rounded-xl border border-[#d9a9c9]/60 bg-[linear-gradient(180deg,#F5DCEC_0%,#E8C4DC_100%)] p-4 shadow-md md:p-5">
-          <h2 className="mb-3 text-center text-xl font-bold text-[#443760] md:text-2xl" style={serif}>
+        <section className="rounded-xl border border-[#d9a9c9]/60 bg-[linear-gradient(180deg,#F5DCEC_0%,#E8C4DC_100%)] p-3.5 shadow-md sm:p-4 md:p-5">
+          <h2 className="mb-3 text-center text-lg sm:text-xl font-bold text-[#443760] md:text-2xl" style={serif}>
             Recent Applications
           </h2>
 
@@ -465,39 +470,43 @@ function ScholarshipSection({
           {loading ? (
             <div className="h-40 animate-pulse rounded-lg bg-[#c897b9]/50" aria-busy="true" />
           ) : filtered.length === 0 ? (
-            <p className="py-6 text-center text-[#6d5b7a]" style={serif}>
+            <p className="py-6 text-center text-sm sm:text-base text-[#6d5b7a]" style={serif}>
               {rows.length === 0 ? "No scholarship applications yet." : "No applications match the current filters."}
             </p>
           ) : (
-            <div className="flex max-h-[520px] flex-col gap-1 overflow-y-auto pr-1">
+            <div className="flex max-h-[520px] flex-col gap-1.5 sm:gap-1 overflow-y-auto pr-1">
               {filtered.slice(0, limit).map((r, i) => (
                 <Link
                   key={r.id}
                   href={SCHOLARSHIP_APPLICATIONS_HREF}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2 transition hover:brightness-95 ${
+                  className={`flex items-center gap-2.5 sm:gap-3 rounded-lg px-2.5 py-2 sm:px-3 transition hover:brightness-95 ${
                     i % 2 === 0 ? "bg-[#C48AB2]" : "bg-[#DDB3D0]"
                   }`}
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#a686b3] to-[#6d5b7a] shadow-inner">
-                    <GraduationCap size={20} className="text-white" />
+                  <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#a686b3] to-[#6d5b7a] shadow-inner">
+                    <GraduationCap size={18} className="text-white sm:h-5 sm:w-5" />
                   </div>
-                  <div className="min-w-0 flex-1" style={serif}>
-                    <p className="truncate text-sm font-bold text-[#39265f] md:text-base">
-                      {r.scholarship} · {r.student_name}
-                    </p>
-                    <p className="truncate text-xs text-[#39265f]/80">
-                      {r.application_id}
-                      {r.program_year_section ? ` · ${r.program_year_section}` : ""}
-                    </p>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+                    <div className="min-w-0 flex-1" style={serif}>
+                      <p className="line-clamp-2 sm:truncate text-sm font-bold leading-snug text-[#39265f] md:text-base">
+                        {r.scholarship} · {r.student_name}
+                      </p>
+                      <p className="truncate text-xs text-[#39265f]/80">
+                        {r.application_id}
+                        {r.program_year_section ? ` · ${r.program_year_section}` : ""}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 sm:contents">
+                      <span
+                        className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] sm:text-[11px] font-bold ${STATUS_STYLE[r.status] ?? ""}`}
+                      >
+                        {r.status}
+                      </span>
+                      <span className="shrink-0 text-[11px] sm:text-xs text-[#39265f]/80 sm:text-[#39265f]" style={serif}>
+                        {fmtDate(r.created_at)}
+                      </span>
+                    </div>
                   </div>
-                  <span
-                    className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold ${STATUS_STYLE[r.status] ?? ""}`}
-                  >
-                    {r.status}
-                  </span>
-                  <span className="hidden shrink-0 text-xs text-[#39265f] sm:inline" style={serif}>
-                    {fmtDate(r.created_at)}
-                  </span>
                   <ChevronRight size={18} className="shrink-0 text-[#39265f]" />
                 </Link>
               ))}
@@ -508,7 +517,7 @@ function ScholarshipSection({
             <button
               type="button"
               onClick={() => setLimit((l) => l + SCHOLARSHIP_PAGE_SIZE)}
-              className="mx-auto mt-3 block rounded-full border border-[#6d5b7a] px-4 py-1 text-sm font-bold text-[#443760] transition hover:bg-white/60"
+              className="mx-auto mt-3 block rounded-full border border-[#6d5b7a] px-4 py-1.5 text-xs sm:text-sm font-bold text-[#443760] transition hover:bg-white/60"
             >
               Show more ({filtered.length - limit} remaining)
             </button>
@@ -724,12 +733,12 @@ function SuperadminSection({ manageHref }: { manageHref: string }) {
         onSelect={(key) => jumpTo(key === activeKey ? "All" : BUCKET_FILTER_BY_KEY[key])}
       />
 
-      {/* Offices at a glance */}
+      {/* Offices at a glance: 2x2 on mobile, 4-across on xl+ */}
       <div>
-        <h2 className="mb-3 text-xl font-bold text-[#443760] md:text-2xl" style={serif}>
+        <h2 className="mb-2.5 sm:mb-3 text-lg sm:text-xl font-bold text-[#443760] md:text-2xl" style={serif}>
           Offices at a Glance
         </h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
           {OFFICE_KEYS.map((k) => {
             const meta = OFFICE_META[k];
             const Icon = meta.icon;
@@ -738,33 +747,35 @@ function SuperadminSection({ manageHref }: { manageHref: string }) {
               <Link
                 key={k}
                 href={meta.href}
-                className="group rounded-xl border border-[#d9a9c9]/40 bg-[linear-gradient(135deg,#5E4D7C_0%,#4E3D6B_100%)] p-5 shadow-md transition hover:-translate-y-0.5 hover:brightness-110"
+                className="group min-w-0 rounded-xl border border-[#d9a9c9]/40 bg-[linear-gradient(135deg,#5E4D7C_0%,#4E3D6B_100%)] p-3 sm:p-5 shadow-md transition hover:-translate-y-0.5 hover:brightness-110"
               >
-                <div className="flex items-center gap-3" style={serif}>
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F8C8E2]/15">
-                    <Icon size={24} strokeWidth={1.5} fill="#E7B7D6" stroke="#5E4D7C" />
+                <div className="flex min-w-0 items-center gap-2 sm:gap-3" style={serif}>
+                  <div className="flex h-8 w-8 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full bg-[#F8C8E2]/15">
+                    <Icon strokeWidth={1.5} fill="#E7B7D6" stroke="#5E4D7C" className="h-4 w-4 sm:h-6 sm:w-6" />
                   </div>
-                  <span className="flex-1 text-lg font-bold text-white">{meta.label}</span>
-                  <ChevronRight size={18} className="text-white/60 transition group-hover:translate-x-1 group-hover:text-white" />
+                  <span className="min-w-0 flex-1 truncate text-[13px] sm:text-lg font-bold text-white">{meta.label}</span>
+                  <ChevronRight size={18} className="hidden sm:block shrink-0 text-white/60 transition group-hover:translate-x-1 group-hover:text-white" />
                 </div>
 
                 {loading ? (
-                  <div className="mt-4 h-16 animate-pulse rounded-lg bg-white/10" aria-busy="true" />
+                  <div className="mt-3 sm:mt-4 h-12 sm:h-16 animate-pulse rounded-lg bg-white/10" aria-busy="true" />
                 ) : failed[k] ? (
-                  <p className="mt-4 rounded-md bg-rose-100 px-3 py-2 text-xs font-semibold text-rose-800">Couldn&apos;t load this office.</p>
+                  <p className="mt-3 sm:mt-4 rounded-md bg-rose-100 px-2 py-1.5 sm:px-3 sm:py-2 text-[10px] sm:text-xs font-semibold text-rose-800">
+                    Couldn&apos;t load this office.
+                  </p>
                 ) : (
                   <>
-                    <div className="mt-4 flex items-end gap-2" style={serif}>
-                      <span className="text-4xl font-black leading-none text-[#F8C8E2] tabular-nums">{c.pending}</span>
-                      <span className="pb-0.5 text-sm text-white/80">pending</span>
-                      <span className="ml-auto pb-0.5 text-xs text-white/60">{c.total} total</span>
+                    <div className="mt-2.5 sm:mt-4 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:flex-nowrap sm:items-end sm:gap-2" style={serif}>
+                      <span className="text-2xl sm:text-4xl font-black leading-none text-[#F8C8E2] tabular-nums">{c.pending}</span>
+                      <span className="text-[11px] sm:pb-0.5 sm:text-sm text-white/80">pending</span>
+                      <span className="w-full sm:w-auto sm:ml-auto sm:pb-0.5 text-[10px] sm:text-xs text-white/60">{c.total} total</span>
                     </div>
-                    <div className="mt-3 flex h-2 w-full overflow-hidden rounded-full bg-white/15">
+                    <div className="mt-2 sm:mt-3 flex h-1.5 sm:h-2 w-full overflow-hidden rounded-full bg-white/15">
                       <div className="bg-amber-300" style={{ width: `${pct(c.pending, c.total)}%` }} />
                       <div className="bg-emerald-300" style={{ width: `${pct(c.approved, c.total)}%` }} />
                       <div className="bg-rose-300" style={{ width: `${pct(c.rejected, c.total)}%` }} />
                     </div>
-                    <p className="mt-2 text-xs text-white/70" style={serif}>
+                    <p className="mt-1.5 sm:mt-2 text-[10px] leading-tight sm:text-xs text-white/70" style={serif}>
                       {c.approved} {meta.approvedWord} · {c.rejected} rejected
                     </p>
                   </>
@@ -777,12 +788,12 @@ function SuperadminSection({ manageHref }: { manageHref: string }) {
 
       {/* Recent activity across every office */}
       <div ref={feedRef} className="scroll-mt-4">
-        <section className="rounded-xl border border-[#d9a9c9]/60 bg-[linear-gradient(180deg,#F5DCEC_0%,#E8C4DC_100%)] p-4 shadow-md md:p-5">
-          <h2 className="mb-3 text-center text-xl font-bold text-[#443760] md:text-2xl" style={serif}>
+        <section className="rounded-xl border border-[#d9a9c9]/60 bg-[linear-gradient(180deg,#F5DCEC_0%,#E8C4DC_100%)] p-3.5 shadow-md sm:p-4 md:p-5">
+          <h2 className="mb-3 text-center text-lg sm:text-xl font-bold text-[#443760] md:text-2xl" style={serif}>
             Recent Activity
           </h2>
 
-          <div className="mb-3 flex flex-wrap gap-2">
+          <div className="mb-3 flex flex-wrap gap-1.5 sm:gap-2">
             {(["All", ...OFFICE_KEYS] as const).map((k) => (
               <button
                 key={k}
@@ -822,11 +833,11 @@ function SuperadminSection({ manageHref }: { manageHref: string }) {
           {loading ? (
             <div className="h-40 animate-pulse rounded-lg bg-[#c897b9]/50" aria-busy="true" />
           ) : filtered.length === 0 ? (
-            <p className="py-6 text-center text-[#6d5b7a]" style={serif}>
+            <p className="py-6 text-center text-sm sm:text-base text-[#6d5b7a]" style={serif}>
               {items.length === 0 ? "No requests from any office yet." : "No requests match the current filters."}
             </p>
           ) : (
-            <div className="flex max-h-[520px] flex-col gap-1 overflow-y-auto pr-1">
+            <div className="flex max-h-[520px] flex-col gap-1.5 sm:gap-1 overflow-y-auto pr-1">
               {filtered.slice(0, limit).map((it, i) => {
                 const meta = OFFICE_META[it.office];
                 const Icon = meta.icon;
@@ -834,27 +845,31 @@ function SuperadminSection({ manageHref }: { manageHref: string }) {
                   <Link
                     key={it.key}
                     href={meta.href}
-                    className={`flex items-center gap-3 rounded-lg px-3 py-2 transition hover:brightness-95 ${
+                    className={`flex items-center gap-2.5 sm:gap-3 rounded-lg px-2.5 py-2 sm:px-3 transition hover:brightness-95 ${
                       i % 2 === 0 ? "bg-[#C48AB2]" : "bg-[#DDB3D0]"
                     }`}
                   >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#a686b3] to-[#6d5b7a] shadow-inner">
-                      <Icon size={20} className="text-white" />
+                    <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#a686b3] to-[#6d5b7a] shadow-inner">
+                      <Icon size={18} className="text-white sm:h-5 sm:w-5" />
                     </div>
-                    <div className="min-w-0 flex-1" style={serif}>
-                      <p className="truncate text-sm font-bold text-[#39265f] md:text-base">{it.title}</p>
-                      <p className="truncate text-xs text-[#39265f]/80">
-                        {meta.label} · {it.subtitle}
-                      </p>
+                    <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+                      <div className="min-w-0 flex-1" style={serif}>
+                        <p className="line-clamp-2 sm:truncate text-sm font-bold leading-snug text-[#39265f] md:text-base">{it.title}</p>
+                        <p className="truncate text-xs text-[#39265f]/80">
+                          {meta.label} · {it.subtitle}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 sm:contents">
+                        <span
+                          className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] sm:text-[11px] font-bold ${STATUS_STYLE[it.statusLabel] ?? ""}`}
+                        >
+                          {it.statusLabel}
+                        </span>
+                        <span className="shrink-0 text-[11px] sm:text-xs text-[#39265f]/80 sm:text-[#39265f]" style={serif}>
+                          {fmtDate(it.created_at)}
+                        </span>
+                      </div>
                     </div>
-                    <span
-                      className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold ${STATUS_STYLE[it.statusLabel] ?? ""}`}
-                    >
-                      {it.statusLabel}
-                    </span>
-                    <span className="hidden shrink-0 text-xs text-[#39265f] sm:inline" style={serif}>
-                      {fmtDate(it.created_at)}
-                    </span>
                     <ChevronRight size={18} className="shrink-0 text-[#39265f]" />
                   </Link>
                 );
@@ -866,7 +881,7 @@ function SuperadminSection({ manageHref }: { manageHref: string }) {
             <button
               type="button"
               onClick={() => setLimit((l) => l + SUPERADMIN_PAGE_SIZE)}
-              className="mx-auto mt-3 block rounded-full border border-[#6d5b7a] px-4 py-1 text-sm font-bold text-[#443760] transition hover:bg-white/60"
+              className="mx-auto mt-3 block rounded-full border border-[#6d5b7a] px-4 py-1.5 text-xs sm:text-sm font-bold text-[#443760] transition hover:bg-white/60"
             >
               Show more ({filtered.length - limit} remaining)
             </button>
@@ -875,9 +890,9 @@ function SuperadminSection({ manageHref }: { manageHref: string }) {
       </div>
 
       {/* Announcements from every office + quick actions */}
-      <div className="flex flex-col gap-6 lg:flex-row lg:px-12">
-        <section className="flex-1 rounded-xl border border-[#d9a9c9]/60 bg-[linear-gradient(180deg,#F5DCEC_0%,#E8C4DC_100%)] p-4 shadow-md md:p-5">
-          <h2 className="mb-3 text-center text-xl font-bold text-[#443760] md:text-2xl" style={serif}>
+      <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:gap-6 lg:px-12">
+        <section className="min-w-0 flex-1 rounded-xl border border-[#d9a9c9]/60 bg-[linear-gradient(180deg,#F5DCEC_0%,#E8C4DC_100%)] p-3.5 shadow-md sm:p-4 md:p-5">
+          <h2 className="mb-3 text-center text-lg sm:text-xl font-bold text-[#443760] md:text-2xl" style={serif}>
             Latest Announcements
           </h2>
 
@@ -888,30 +903,32 @@ function SuperadminSection({ manageHref }: { manageHref: string }) {
           ) : loading ? (
             <div className="h-32 animate-pulse rounded-lg bg-[#c897b9]/50" aria-busy="true" />
           ) : announcements.length === 0 ? (
-            <p className="py-6 text-center text-[#6d5b7a]" style={serif}>
+            <p className="py-6 text-center text-sm sm:text-base text-[#6d5b7a]" style={serif}>
               No announcements yet.
             </p>
           ) : (
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1.5 sm:gap-1">
               {announcements.map((a, i) => (
                 <div
                   key={a.id}
-                  className={`flex items-start gap-3 rounded-lg px-3 py-2 ${i % 2 === 0 ? "bg-[#C48AB2]" : "bg-[#DDB3D0]"}`}
+                  className={`flex items-start gap-2.5 sm:gap-3 rounded-lg px-2.5 py-2 sm:px-3 ${i % 2 === 0 ? "bg-[#C48AB2]" : "bg-[#DDB3D0]"}`}
                 >
                   <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#a686b3] to-[#6d5b7a] shadow-inner">
                     <Megaphone size={18} className="text-white" />
                   </div>
-                  <div className="min-w-0 flex-1" style={serif}>
-                    <p className="truncate text-sm font-bold text-[#39265f] md:text-base">{a.title}</p>
-                    <p className="line-clamp-2 text-xs text-[#39265f]/80">{a.message}</p>
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1">
-                    <span className="rounded-full border border-[#443760]/30 bg-white/60 px-2 py-0.5 text-[11px] font-bold text-[#443760]">
-                      {a.office}
-                    </span>
-                    <span className="text-[11px] text-[#39265f]" style={serif}>
-                      {fmtDate(a.created_at)}
-                    </span>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-3">
+                    <div className="min-w-0 flex-1" style={serif}>
+                      <p className="line-clamp-2 sm:truncate text-sm font-bold leading-snug text-[#39265f] md:text-base">{a.title}</p>
+                      <p className="mt-0.5 line-clamp-2 text-xs text-[#39265f]/80">{a.message}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-col sm:items-end sm:gap-1">
+                      <span className="rounded-full border border-[#443760]/30 bg-white/60 px-2 py-0.5 text-[10px] sm:text-[11px] font-bold text-[#443760]">
+                        {a.office}
+                      </span>
+                      <span className="text-[11px] text-[#39265f]/80 sm:text-[#39265f]" style={serif}>
+                        {fmtDate(a.created_at)}
+                      </span>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -1023,46 +1040,57 @@ export default function AdminPage() {
         : (cfg?.fallbackName ?? "Admin");
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 flex flex-col gap-6 bg-[#fcdced]">
+    <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain p-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-5 md:p-6 lg:p-8 flex flex-col gap-4 sm:gap-5 lg:gap-6 bg-[#fcdced]">
       {/* Top row: banner + date/time */}
-      <div className="flex flex-col xl:flex-row gap-6">
-        <div className="flex-1 h-[220px] rounded-xl relative overflow-hidden shadow-xl flex flex-col items-center justify-center border-2 border-[#543b59]">
+      <div className="flex flex-col xl:flex-row gap-4 sm:gap-5 xl:gap-6">
+        <div className="min-h-[168px] py-5 sm:min-h-[200px] sm:py-6 xl:flex-1 xl:h-[220px] xl:py-0 rounded-xl relative overflow-hidden shadow-xl flex flex-col items-center justify-center border-2 border-[#543b59]">
           <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: 'url("/greeting-bg.png")' }} />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent mix-blend-multiply" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/10 mix-blend-multiply" />
 
-          <div className="relative z-10 text-white text-left items-start w-full px-6 md:px-10 flex flex-col gap-2 drop-shadow-lg">
-            <p className="text-sm md:text-base font-bold tracking-[0.2em] uppercase text-gray-200">
+          <div className="relative z-10 text-white text-left items-start w-full px-4 sm:px-6 md:px-10 flex flex-col gap-1.5 sm:gap-2 drop-shadow-lg">
+            <p className="text-[10px] sm:text-xs md:text-base font-bold tracking-[0.14em] sm:tracking-[0.2em] uppercase text-gray-200">
               Everything you need, in one place.
             </p>
 
-            <h1 className={`${delaGothicOne.className} text-3xl md:text-5xl tracking-wide text-white mt-1`}>
+            <h1 className={`${delaGothicOne.className} text-[1.2rem] leading-tight sm:text-3xl md:text-5xl tracking-wide text-white mt-0.5 sm:mt-1 break-words`}>
               {greeting},{" "}
-              <span className={`${greatVibes.className} font-normal capitalize ml-1 text-pink-100 text-[1.2em]`}>
+              <span className={`${greatVibes.className} block sm:inline mt-0.5 sm:mt-0 sm:ml-1 font-normal capitalize text-pink-100 text-[1.6em] sm:text-[1.2em] leading-none`}>
                 {greetingName}
                 {adminName ? "!" : ""}
               </span>
             </h1>
 
-            <p className="text-xs md:text-sm font-bold tracking-[0.15em] uppercase text-gray-300 mt-2">
+            <p className="text-[10px] sm:text-xs md:text-sm font-bold tracking-[0.12em] sm:tracking-[0.15em] uppercase text-gray-300 mt-1 sm:mt-2">
               Welcome back to your dashboard
             </p>
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 w-full xl:w-[320px] shrink-0">
+        {/* Right Side Widgets: 2-column side-by-side below xl, vertical stack on xl+ */}
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 w-full xl:flex xl:flex-col xl:gap-4 xl:w-[320px] shrink-0">
           <div className={cardClass}>
-            <Calendar className="h-16.5 w-14 shrink-0" fill="#F8C8E2" stroke="#6B4F72" strokeWidth={1} />
-            <div className="flex flex-col text-left" style={{ fontFamily: "Georgia, serif" }}>
-              <span className="text-white font-black text-[20px] tracking-wide uppercase drop-shadow-sm">Today&apos;s Date</span>
-              <span className="text-white text-lg tracking-[0.12em] mt-1 tabular-nums drop-shadow-sm">{dateText}</span>
+            <div className="flex items-center gap-1.5 sm:gap-2.5 xl:contents">
+              <Calendar className="h-4 w-4 sm:h-6 sm:w-6 xl:h-16.5 xl:w-14 shrink-0" fill="#F8C8E2" stroke="#6B4F72" strokeWidth={1} />
+              <span className="text-white font-black text-[10px] sm:text-sm tracking-normal sm:tracking-wide uppercase drop-shadow-sm whitespace-nowrap xl:hidden" style={serif}>
+                Today&apos;s Date
+              </span>
+            </div>
+            <div className="flex flex-col text-left min-w-0" style={serif}>
+              <span className="hidden xl:block text-white font-black text-[20px] tracking-wide uppercase drop-shadow-sm">Today&apos;s Date</span>
+              <span className="text-white text-[11px] sm:text-base xl:text-lg tracking-[0.03em] sm:tracking-[0.08em] xl:tracking-[0.12em] xl:mt-1 tabular-nums drop-shadow-sm whitespace-nowrap">{dateText}</span>
             </div>
           </div>
 
           <div className={cardClass}>
-            <Clock className="h-16.5 w-14 shrink-0" fill="#F8C8E2" stroke="#6B4F72" strokeWidth={1} />
-            <div className="flex flex-col text-left" style={{ fontFamily: "Georgia, serif" }}>
-              <span className="text-white font-black text-[20px] tracking-wide uppercase drop-shadow-sm">Current Time</span>
-              <span className="text-white text-lg tracking-[0.1em] mt-1 tabular-nums drop-shadow-sm">{timeText}</span>
+            <div className="flex items-center gap-1.5 sm:gap-2.5 xl:contents">
+              <Clock className="h-4 w-4 sm:h-6 sm:w-6 xl:h-16.5 xl:w-14 shrink-0" fill="#F8C8E2" stroke="#6B4F72" strokeWidth={1} />
+              <span className="text-white font-black text-[10px] sm:text-sm tracking-normal sm:tracking-wide uppercase drop-shadow-sm whitespace-nowrap xl:hidden" style={serif}>
+                Current Time
+              </span>
+            </div>
+            <div className="flex flex-col text-left min-w-0" style={serif}>
+              <span className="hidden xl:block text-white font-black text-[20px] tracking-wide uppercase drop-shadow-sm">Current Time</span>
+              <span className="text-white text-[11px] sm:text-base xl:text-lg tracking-[0.03em] sm:tracking-[0.08em] xl:tracking-[0.1em] xl:mt-1 tabular-nums drop-shadow-sm whitespace-nowrap">{timeText}</span>
             </div>
           </div>
         </div>

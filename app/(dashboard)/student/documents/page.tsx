@@ -41,11 +41,11 @@ const TAB_COLORS: Record<TabOption, string> = {
 
 /* ---------- Shared UI tokens (identical across all pages) ---------- */
 const NAV_BTN =
-  "flex h-14 w-full items-center justify-center rounded-lg border-2 border-[#956084] px-3 text-center text-sm leading-tight tracking-wide shadow-sm transition hover:brightness-105 active:scale-95 md:h-16 md:text-base";
+  "flex h-12 sm:h-14 w-full items-center justify-center rounded-lg border-2 border-[#956084] px-2 sm:px-3 text-center text-xs sm:text-sm leading-tight tracking-wide shadow-sm transition hover:brightness-105 active:scale-95 md:h-16 md:text-base";
 const CARD_TITLE = "text-base font-bold text-[#39265f] sm:text-lg";
-const CARD_TEXT = "text-sm text-[#6d5b7a]";
+const CARD_TEXT = "text-xs sm:text-sm text-[#6d5b7a]";
 const ICON_BADGE =
-  "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#956084] bg-[#c48ab2]/70 sm:h-14 sm:w-14";
+  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#956084] bg-[#c48ab2]/70 sm:h-14 sm:w-14";
 
 async function getSignedUrl(
   path: string,
@@ -70,7 +70,7 @@ const ROW_CLASSES =
 
 const IconBadge = ({ icon: Icon }: { icon: React.ElementType }) => (
   <div className={ICON_BADGE}>
-    <Icon size={24} className="text-[#39265f] sm:h-7 sm:w-7" />
+    <Icon className="h-5 w-5 text-[#39265f] sm:h-7 sm:w-7" />
   </div>
 );
 
@@ -256,7 +256,7 @@ export default function MyDocumentsMain() {
   };
 
   return (
-    <div className="relative min-h-screen flex-1 overflow-y-auto bg-[#ffd9e8] p-4 md:p-8">
+    <div className="relative flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain bg-[#ffd9e8] p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:p-8">
       {/* Hidden file picker for uploads */}
       <input
         ref={fileInputRef}
@@ -272,35 +272,35 @@ export default function MyDocumentsMain() {
         aria-hidden="true"
         className="pointer-events-none sticky top-0 z-0 h-0"
       >
-        <div className="absolute left-0 top-0 flex h-screen w-full items-center justify-center overflow-hidden">
+        <div className="absolute left-0 top-0 flex h-[calc(100dvh-4rem)] lg:h-screen w-full items-center justify-center overflow-hidden">
           <img
             src="/icons/docs-bg.png"
             alt=""
-            className="h-[90vh] w-auto max-w-none -translate-y-[4%] select-none opacity-25"
+            className="w-[85vw] max-w-[420px] h-auto sm:h-[75vh] sm:w-auto sm:max-w-none lg:h-[90vh] -translate-y-[4%] select-none opacity-25"
           />
         </div>
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-6xl">
         {/* Header */}
-        <div className="flex items-center gap-4 text-[#39265f]">
+        <div className="flex items-center gap-3 text-[#39265f] sm:gap-4">
           <Image
             src="/icons/documents-icon.png"
             alt="My Documents"
             width={56}
             height={56}
-            className="h-12 w-12 shrink-0 object-contain sm:h-14 sm:w-14"
+            className="h-10 w-10 shrink-0 object-contain sm:h-14 sm:w-14"
           />
 
-          <div>
+          <div className="min-w-0">
             <h1
-              className={`${delaGothicOne.className} text-3xl tracking-wide md:text-5xl`}
+              className={`${delaGothicOne.className} text-[1.4rem] leading-tight tracking-wide sm:text-3xl md:text-5xl md:leading-normal`}
             >
               My Documents
             </h1>
 
             <p
-              className="mt-1 text-sm tracking-widest text-[#6d5b7a]"
+              className="mt-0.5 text-xs tracking-wide text-[#6d5b7a] sm:mt-1 sm:text-sm sm:tracking-widest"
               style={{ fontFamily: "Georgia, serif" }}
             >
               Access and manage your academic and personal documents
@@ -323,7 +323,7 @@ export default function MyDocumentsMain() {
 
         {/* Document tabs */}
         <div
-          className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4 md:mb-6 md:gap-4"
+          className="mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3 md:mb-6 md:gap-4"
           role="tablist"
           aria-label="Document categories"
         >
@@ -350,7 +350,7 @@ export default function MyDocumentsMain() {
         {error && (
           <p
             role="alert"
-            className="mb-4 rounded-lg border-2 border-[#956084] bg-[#fff0f6]/90 p-3 text-center text-sm text-[#671410]"
+            className="mb-4 break-words rounded-lg border-2 border-[#956084] bg-[#fff0f6]/90 p-3 text-center text-sm text-[#671410]"
           >
             {error}
           </p>
@@ -358,14 +358,14 @@ export default function MyDocumentsMain() {
         {notice && (
           <p
             role="status"
-            className="mb-4 rounded-lg border-2 border-[#956084] bg-[#fff0f6]/90 p-3 text-center text-sm text-[#2f6b3a]"
+            className="mb-4 break-words rounded-lg border-2 border-[#956084] bg-[#fff0f6]/90 p-3 text-center text-sm text-[#2f6b3a]"
           >
             {notice}
           </p>
         )}
 
         {/* Document list and side panel */}
-        <div className="grid grid-cols-1 items-start gap-5 pb-8 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-6">
+        <div className="grid grid-cols-1 items-start gap-5 pb-2 sm:pb-8 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-6">
           {/* Folder list */}
           <div ref={listRef} className="min-w-0 scroll-mt-4">
             {loading ? (
@@ -373,7 +373,7 @@ export default function MyDocumentsMain() {
                 Loading documents...
               </p>
             ) : (
-              <div className="flex flex-col gap-7">
+              <div className="flex flex-col gap-5 sm:gap-7">
                 {visibleCategories.map((category) => {
                   const canUpload = category.key === "submitted"; // students only upload here
 
@@ -386,13 +386,13 @@ export default function MyDocumentsMain() {
                       </h2>
 
                       <p
-                        className="mb-3 mt-1 text-sm text-[#6d5b7a]"
+                        className="mb-3 mt-1 text-xs text-[#6d5b7a] sm:text-sm"
                         style={{ fontFamily: "Georgia, serif" }}
                       >
                         {category.subtitle}
                       </p>
 
-                      <div className="flex flex-col gap-3">
+                      <div className="flex flex-col gap-2.5 sm:gap-3">
                         {category.items.map((item) => {
                           const id = `${category.key}:${item.key}`;
                           const expanded = expandedType === id;
@@ -425,49 +425,71 @@ export default function MyDocumentsMain() {
                                   )
                                 }
                                 aria-expanded={expanded}
-                                className="flex w-full items-center justify-between gap-3 p-3 text-left transition-colors hover:bg-[#dfb5d1]/30 sm:gap-4 sm:p-4"
+                                className="flex w-full items-start gap-3 p-3 text-left transition-colors hover:bg-[#dfb5d1]/30 sm:items-center sm:gap-4 sm:p-4"
                               >
-                                <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                                  <IconBadge icon={category.icon} />
+                                <IconBadge icon={category.icon} />
 
-                                  <div className="min-w-0">
-                                    <h3
-                                      className={`mb-1 ${CARD_TITLE}`}
-                                      style={{ fontFamily: "Georgia, serif" }}
-                                    >
-                                      {item.label}
-                                    </h3>
+                                <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex items-start justify-between gap-2 sm:block">
+                                      <h3
+                                        className={`mb-0.5 min-w-0 break-words sm:mb-1 ${CARD_TITLE}`}
+                                        style={{ fontFamily: "Georgia, serif" }}
+                                      >
+                                        {item.label}
+                                      </h3>
+                                      <ChevronRight
+                                        strokeWidth={2.5}
+                                        className={`mt-0.5 h-5 w-5 shrink-0 text-[#6d5b7a] transition-transform duration-200 sm:hidden ${
+                                          expanded ? "rotate-90" : ""
+                                        }`}
+                                      />
+                                    </div>
 
-                                    <p className={CARD_TEXT}>
-                                      {latest
-                                        ? `Last updated ${formatDate(latest)}`
-                                        : "No files yet"}
-                                    </p>
+                                    <div className="flex flex-wrap items-center justify-between gap-2 sm:block">
+                                      <p className={CARD_TEXT}>
+                                        {latest
+                                          ? `Last updated ${formatDate(latest)}`
+                                          : "No files yet"}
+                                      </p>
+                                      <span
+                                        className={`inline-block shrink-0 whitespace-nowrap rounded-md border border-[#956084] px-2 py-0.5 text-center text-[11px] font-bold sm:hidden ${
+                                          files.length > 0
+                                            ? "bg-[#956084] text-white"
+                                            : "bg-[#e8c4da] text-[#6d5b7a]"
+                                        }`}
+                                      >
+                                        {files.length > 0
+                                          ? `${files.length} ${
+                                              files.length === 1 ? "file" : "files"
+                                            }`
+                                          : "Empty"}
+                                      </span>
+                                    </div>
                                   </div>
-                                </div>
 
-                                <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-                                  <span
-                                    className={`rounded-md border border-[#956084] px-2 py-1 text-center text-xs font-bold sm:min-w-[90px] sm:px-3 sm:text-sm ${
-                                      files.length > 0
-                                        ? "bg-[#956084] text-white"
-                                        : "bg-[#e8c4da] text-[#6d5b7a]"
-                                    }`}
-                                  >
-                                    {files.length > 0
-                                      ? `${files.length} ${
-                                          files.length === 1 ? "file" : "files"
-                                        }`
-                                      : "Empty"}
-                                  </span>
+                                  <div className="hidden shrink-0 items-center gap-3 sm:flex">
+                                    <span
+                                      className={`min-w-[90px] whitespace-nowrap rounded-md border border-[#956084] px-3 py-1 text-center text-sm font-bold ${
+                                        files.length > 0
+                                          ? "bg-[#956084] text-white"
+                                          : "bg-[#e8c4da] text-[#6d5b7a]"
+                                      }`}
+                                    >
+                                      {files.length > 0
+                                        ? `${files.length} ${
+                                            files.length === 1 ? "file" : "files"
+                                          }`
+                                        : "Empty"}
+                                    </span>
 
-                                  <ChevronRight
-                                    size={24}
-                                    strokeWidth={2.5}
-                                    className={`shrink-0 text-[#6d5b7a] transition-transform duration-200 sm:h-7 sm:w-7 ${
-                                      expanded ? "rotate-90" : ""
-                                    }`}
-                                  />
+                                    <ChevronRight
+                                      strokeWidth={2.5}
+                                      className={`h-7 w-7 shrink-0 text-[#6d5b7a] transition-transform duration-200 ${
+                                        expanded ? "rotate-90" : ""
+                                      }`}
+                                    />
+                                  </div>
                                 </div>
                               </button>
 
@@ -478,9 +500,9 @@ export default function MyDocumentsMain() {
                                       type="button"
                                       onClick={() => startUpload(item.key)}
                                       disabled={busy}
-                                      className="my-2 inline-flex items-center gap-2 rounded-lg border border-[#956084] bg-[#956084] px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:brightness-105 active:scale-95 disabled:opacity-60"
+                                      className="my-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[#956084] bg-[#956084] px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:brightness-105 active:scale-95 disabled:opacity-60 sm:min-h-0 sm:w-auto"
                                     >
-                                      <Upload className="h-4 w-4" />
+                                      <Upload className="h-4 w-4 shrink-0" />
                                       {busy ? "Uploading..." : "Upload file"}
                                     </button>
                                   )}
@@ -503,19 +525,18 @@ export default function MyDocumentsMain() {
                                             onClick={() =>
                                               handleOpenDocument(file)
                                             }
-                                            className="flex min-w-0 flex-1 items-center gap-3 rounded-md px-2 py-3 text-left transition-colors hover:bg-[#dfb5d1]/40"
+                                            className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-2.5 text-left transition-colors hover:bg-[#dfb5d1]/40 sm:gap-3 sm:py-3"
                                           >
                                             <FileText className="h-5 w-5 shrink-0 text-[#956084]" />
 
-                                            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-[#39265f] sm:text-base">
-                                              {file.name}
-                                            </span>
+                                            <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
+                                              <span className="min-w-0 flex-1 truncate text-sm font-semibold text-[#39265f] sm:text-base">
+                                                {file.name}
+                                              </span>
 
-                                            <span className="shrink-0 text-right text-xs text-[#6d5b7a] sm:text-sm">
-                                              {formatDate(file.created_at)}
-                                              <span className="hidden sm:inline">
-                                                {" "}
-                                                • {formatSize(file.file_size)}
+                                              <span className="shrink-0 whitespace-nowrap text-xs text-[#6d5b7a] sm:text-right sm:text-sm">
+                                                {formatDate(file.created_at)} •{" "}
+                                                {formatSize(file.file_size)}
                                               </span>
                                             </span>
                                           </button>
@@ -525,7 +546,7 @@ export default function MyDocumentsMain() {
                                               type="button"
                                               onClick={() => handleDelete(file)}
                                               aria-label={`Delete ${file.name}`}
-                                              className="shrink-0 rounded-md p-2 text-[#6d5b7a] transition-colors hover:bg-[#dfb5d1]/40 hover:text-[#671410]"
+                                              className="flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-md p-2 text-[#6d5b7a] transition-colors hover:bg-[#dfb5d1]/40 hover:text-[#671410] sm:min-h-0 sm:min-w-0"
                                             >
                                               <Trash2 className="h-4 w-4" />
                                             </button>
@@ -548,7 +569,7 @@ export default function MyDocumentsMain() {
           </div>
 
           {/* Quick Actions and Recent Files */}
-          <aside className="rounded-lg border-2 border-[#956084] bg-[#dfb5d1]/90 p-4 text-[#39265f] shadow-sm lg:sticky lg:top-4">
+          <aside className="min-w-0 rounded-lg border-2 border-[#956084] bg-[#dfb5d1]/90 p-4 text-[#39265f] shadow-sm lg:sticky lg:top-4">
             <h3
               className={`${delaGothicOne.className} mb-3 text-base tracking-wide`}
             >
@@ -603,7 +624,7 @@ export default function MyDocumentsMain() {
                     <button
                       type="button"
                       onClick={() => handleOpenDocument(file)}
-                      className="flex w-full items-center gap-3 rounded-md border border-[#c48ab2] bg-[#fff0f6]/80 px-2 py-3 text-left transition hover:bg-white"
+                      className="flex w-full min-w-0 items-center gap-3 rounded-md border border-[#c48ab2] bg-[#fff0f6]/80 px-2 py-3 text-left transition hover:bg-white"
                     >
                       <FileText className="h-6 w-6 shrink-0 text-[#956084]" />
 

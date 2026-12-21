@@ -88,17 +88,17 @@ function StudentInfirmaryContent() {
   /* ---------------- render ---------------- */
 
   return (
-    <main className="min-h-screen w-full overflow-y-auto bg-[#ffe0ef] p-4 font-serif sm:p-5">
-      <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-3">
+    <div className="flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden overscroll-contain bg-[#ffe0ef] p-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] font-serif sm:p-5">
+      <div className="mx-auto flex w-full max-w-[1100px] min-w-0 flex-col gap-3">
         <InfirmaryHeader activeTab={activeTab} onTabChange={setActiveTab} />
 
         {loadError && (
-          <p role="alert" className="mx-auto w-full max-w-5xl rounded-md bg-red-100 px-4 py-2 text-sm font-semibold text-red-800">
+          <p role="alert" className="mx-auto w-full max-w-5xl break-words rounded-md bg-red-100 px-3.5 py-2.5 text-sm font-semibold text-red-800 sm:px-4">
             {loadError}
           </p>
         )}
 
-        <div className="mx-auto mt-8 min-h-[400px] w-full max-w-5xl px-4">
+        <div className="mx-auto mt-4 min-h-0 w-full max-w-5xl min-w-0 sm:mt-8 sm:min-h-[400px] sm:px-4">
           {activeTab === 'Overview' && (
             <OverviewTab appointments={appointments} notifications={notifications} onNavigate={setActiveTab} />
           )}
@@ -128,7 +128,7 @@ function StudentInfirmaryContent() {
           )}
         </div>
       </div>
-    </main>
+    </div>
   );
 }
 

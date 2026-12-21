@@ -65,25 +65,28 @@ const ScheduleCard: React.FC<ScheduleCardProps> = ({
   time,
 }) => {
   return (
-    <div className="w-full rounded-lg border-2 border-[#c48ab2] bg-[#fbe6f0]/90 p-3 shadow-sm sm:p-4">
-      <h3 className={`mb-1 ${CARD_TITLE}`} style={{ fontFamily: "Georgia, serif" }}>
+    <div className="w-full min-w-0 rounded-lg border-2 border-[#c48ab2] bg-[#fbe6f0]/90 p-3 shadow-sm sm:p-4">
+      <h3
+        className={`mb-1 break-words ${CARD_TITLE}`}
+        style={{ fontFamily: "Georgia, serif" }}
+      >
         {title}
       </h3>
 
       <div
-        className="flex items-center justify-between gap-3 text-sm text-[#6d5b7a]"
+        className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-xs text-[#6d5b7a] sm:text-sm"
         style={{ fontFamily: "Georgia, serif" }}
       >
-        <span>{department}</span>
-        <span>{days}</span>
+        <span className="min-w-0 break-words">{department}</span>
+        <span className="shrink-0 whitespace-nowrap">{days}</span>
       </div>
 
       <div
-        className="flex items-center justify-between gap-3 text-sm text-[#6d5b7a]"
+        className="mt-0.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-xs text-[#6d5b7a] sm:mt-0 sm:text-sm"
         style={{ fontFamily: "Georgia, serif" }}
       >
-        <span>{date}</span>
-        <span>{time}</span>
+        <span className="shrink-0 whitespace-nowrap">{date}</span>
+        <span className="min-w-0 break-words text-right">{time}</span>
       </div>
     </div>
   );
@@ -401,41 +404,41 @@ export default function MyScheduleMain() {
   };
 
   return (
-    <div className="relative min-h-screen flex-1 overflow-y-auto bg-[#ffd9e8] p-4 md:p-8">
+    <div className="relative flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain bg-[#ffd9e8] p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:p-8">
       {/* Background logo */}
       <div
         aria-hidden="true"
         className="pointer-events-none sticky top-0 z-0 h-0"
       >
-        <div className="absolute left-0 top-0 flex h-screen w-full items-center justify-center overflow-hidden">
+        <div className="absolute left-0 top-0 flex h-[calc(100dvh-4rem)] lg:h-screen w-full items-center justify-center overflow-hidden">
           <img
             src="/icons/sched-bg.png"
             alt=""
-            className="h-[90vh] w-auto max-w-none -translate-y-[4%] select-none opacity-25"
+            className="w-[85vw] max-w-[420px] h-auto sm:h-[75vh] sm:w-auto sm:max-w-none lg:h-[90vh] -translate-y-[4%] select-none opacity-25"
           />
         </div>
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-6xl">
         {/* Header */}
-        <div className="flex items-center gap-4 text-[#39265f]">
+        <div className="flex items-center gap-3 text-[#39265f] sm:gap-4">
           <Image
             src="/icons/schedule-icon.png"
             alt="My Schedule"
             width={56}
             height={56}
-            className="h-12 w-12 shrink-0 object-contain sm:h-14 sm:w-14"
+            className="h-10 w-10 shrink-0 object-contain sm:h-14 sm:w-14"
           />
 
-          <div>
+          <div className="min-w-0">
             <h1
-              className={`${delaGothicOne.className} text-3xl tracking-wide md:text-5xl`}
+              className={`${delaGothicOne.className} text-[1.4rem] leading-tight tracking-wide sm:text-3xl md:text-5xl md:leading-normal`}
             >
               My Schedule
             </h1>
 
             <p
-              className="mt-1 text-sm tracking-widest text-[#6d5b7a]"
+              className="mt-0.5 text-xs tracking-wide text-[#6d5b7a] sm:mt-1 sm:text-sm sm:tracking-widest"
               style={{ fontFamily: "Georgia, serif" }}
             >
               View and manage your schedule
@@ -457,12 +460,12 @@ export default function MyScheduleMain() {
         </div>
 
         {/* Calendar controls */}
-        <div className="mb-4 flex items-center justify-center gap-2 md:mb-6 md:gap-3">
+        <div className="mb-4 flex items-center justify-center gap-1.5 sm:gap-2 md:mb-6 md:gap-3">
           <button
             type="button"
             onClick={goToPrevMonth}
             aria-label="Previous month"
-            className="flex h-11 w-11 items-center justify-center text-[#6d5b7a] transition-colors hover:text-[#39265f]"
+            className="flex h-10 w-10 shrink-0 items-center justify-center text-[#6d5b7a] transition-colors hover:text-[#39265f] sm:h-11 sm:w-11"
           >
             <svg
               width="26"
@@ -478,7 +481,7 @@ export default function MyScheduleMain() {
             </svg>
           </button>
 
-          <div className="relative">
+          <div className="relative min-w-0 flex-1 sm:flex-none">
             <button
               type="button"
               onClick={() => {
@@ -488,13 +491,13 @@ export default function MyScheduleMain() {
               }}
               aria-expanded={showMonthPicker}
               aria-label="Choose month and year"
-              className={`${delaGothicOne.className} flex h-14 min-w-[200px] items-center justify-center rounded-lg border-2 border-[#956084] bg-[#956084] px-5 text-center text-sm leading-tight tracking-wide text-white shadow-sm transition-colors hover:bg-[#80506f] md:h-16 md:min-w-[280px] md:px-10 md:text-base`}
+              className={`${delaGothicOne.className} flex h-12 w-full items-center justify-center whitespace-nowrap rounded-lg border-2 border-[#956084] bg-[#956084] px-3 text-center text-xs leading-tight tracking-wide text-white shadow-sm transition-colors hover:bg-[#80506f] sm:h-14 sm:w-auto sm:min-w-[220px] sm:px-5 sm:text-sm md:h-16 md:min-w-[280px] md:px-10 md:text-base`}
             >
               {MONTH_NAMES[viewMonth].toUpperCase()} {viewYear} ▾
             </button>
 
             {showMonthPicker && (
-              <div className="absolute left-1/2 top-full z-30 mt-2 w-[290px] -translate-x-1/2 rounded-lg border-2 border-[#956084] bg-[#fff0f6] p-4 shadow-lg">
+              <div className="absolute left-1/2 top-full z-30 mt-2 w-[min(290px,calc(100vw-2rem))] -translate-x-1/2 rounded-lg border-2 border-[#956084] bg-[#fff0f6] p-4 shadow-lg">
                 <p
                   className={`${delaGothicOne.className} mb-3 text-center text-base text-[#39265f]`}
                 >
@@ -578,7 +581,7 @@ export default function MyScheduleMain() {
             type="button"
             onClick={goToNextMonth}
             aria-label="Next month"
-            className="flex h-11 w-11 items-center justify-center text-[#6d5b7a] transition-colors hover:text-[#39265f]"
+            className="flex h-10 w-10 shrink-0 items-center justify-center text-[#6d5b7a] transition-colors hover:text-[#39265f] sm:h-11 sm:w-11"
           >
             <svg
               width="26"
@@ -596,7 +599,7 @@ export default function MyScheduleMain() {
         </div>
 
         {error && (
-          <p className="mx-auto mb-3 max-w-3xl text-center text-sm text-[#671410]">{error}</p>
+          <p className="mx-auto mb-3 max-w-3xl break-words text-center text-sm text-[#671410]">{error}</p>
         )}
 
         {/* Calendar */}
@@ -605,7 +608,7 @@ export default function MyScheduleMain() {
             {DAYS_OF_WEEK.map((day) => (
               <div
                 key={day}
-                className={`${delaGothicOne.className} border-r border-[#cbaebd] bg-[#e8c4da]/90 py-2 text-xs text-[#39265f] last:border-r-0 sm:text-sm md:py-3 md:text-base`}
+                className={`${delaGothicOne.className} border-r border-[#cbaebd] bg-[#e8c4da]/90 py-2 text-[10px] tracking-tight text-[#39265f] last:border-r-0 sm:text-sm sm:tracking-normal md:py-3 md:text-base`}
               >
                 {day}
               </div>
@@ -638,9 +641,9 @@ export default function MyScheduleMain() {
                   }
                   aria-label={`${MONTH_NAMES[viewMonth]} ${day}, ${viewYear}${isToday ? ", today" : ""}${hasSchedule ? ", has schedule" : ""}`}
                   aria-pressed={isSelected}
-                  className="relative flex h-12 flex-col items-center justify-center border-b border-r border-[#cbaebd] bg-[#fbe6f0]/75 text-base text-[#39265f] transition-colors hover:bg-[#f4e1ea] md:h-[58px] md:text-lg"
+                  className="relative flex h-12 flex-col items-center justify-center border-b border-r border-[#cbaebd] bg-[#fbe6f0]/75 text-sm text-[#39265f] transition-colors hover:bg-[#f4e1ea] sm:text-base md:h-[58px] md:text-lg"
                 >
-                  <span className="relative flex h-9 w-9 items-center justify-center md:h-10 md:w-10">
+                  <span className="relative flex h-8 w-8 -translate-y-0.5 items-center justify-center sm:h-9 sm:w-9 sm:translate-y-0 md:h-10 md:w-10">
                     <span
                       className={`relative z-10 flex h-full w-full items-center justify-center ${
                         isSelected
@@ -653,7 +656,7 @@ export default function MyScheduleMain() {
                   </span>
 
                   {hasSchedule && (
-                    <span className="absolute bottom-1.5 h-1.5 w-1.5 rounded-full bg-[#956084]" />
+                    <span className="absolute bottom-1 h-1.5 w-1.5 rounded-full bg-[#956084] sm:bottom-1.5" />
                   )}
                 </button>
               );
@@ -672,7 +675,7 @@ export default function MyScheduleMain() {
 
         {/* Schedule filter */}
         {selectedDate && (
-          <div className="mx-auto mb-3 flex max-w-3xl items-center justify-between gap-2">
+          <div className="mx-auto mb-3 flex max-w-3xl flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-semibold text-[#39265f] md:text-base">
               Showing: {formatDisplayDate(selectedDate)}
             </p>
@@ -680,7 +683,7 @@ export default function MyScheduleMain() {
             <button
               type="button"
               onClick={() => setSelectedDate(null)}
-              className="text-sm text-[#6d5b7a] underline hover:text-[#39265f]"
+              className="shrink-0 whitespace-nowrap text-sm text-[#6d5b7a] underline hover:text-[#39265f]"
             >
               Show all this month
             </button>
@@ -698,7 +701,7 @@ export default function MyScheduleMain() {
             {selectedDate ? "for this day" : "this month"}.
           </p>
         ) : (
-          <div className="mx-auto grid max-w-5xl grid-cols-1 gap-3 pb-8 md:grid-cols-2 md:gap-4">
+          <div className="mx-auto grid max-w-5xl grid-cols-1 gap-2.5 pb-2 sm:gap-3 sm:pb-8 md:grid-cols-2 md:gap-4">
             {visibleSchedules.map((item) => (
               <ScheduleCard
                 key={item.id}

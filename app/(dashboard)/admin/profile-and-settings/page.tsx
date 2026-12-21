@@ -4,7 +4,7 @@ import React, { useState, useRef } from "react";
 import { Settings, Camera, Edit2, Check, X } from "lucide-react";
 import { createClient } from "@/lib/client";
 import { useUserProfile } from "@/contexts/UserProfileContext";
-import { Dela_Gothic_One} from "next/font/google";
+import { Dela_Gothic_One } from "next/font/google";
 import Image from "next/image";
 import PrivacyTermsModal from "@/components/PrivacyTermsModal";
 import ChangePasswordModal from "@/components/ChangePasswordModal";
@@ -53,33 +53,33 @@ export default function ProfileAndSettings() {
   }, [studentProfile, isEditing]);
 
   React.useEffect(() => {
-  if (!studentProfile) return;
-  supabase
-    .from("profiles")
-    .select("terms_accepted_at")
-    .eq("id", studentProfile.id)
-    .single()
-    .then(({ data }) => setTermsAccepted(!!data?.terms_accepted_at));
-}, [studentProfile?.id]);
+    if (!studentProfile) return;
+    supabase
+      .from("profiles")
+      .select("terms_accepted_at")
+      .eq("id", studentProfile.id)
+      .single()
+      .then(({ data }) => setTermsAccepted(!!data?.terms_accepted_at));
+  }, [studentProfile?.id]);
 
-const handleTermsToggle = async (checked: boolean) => {
-  if (!studentProfile || termsSaving) return;
+  const handleTermsToggle = async (checked: boolean) => {
+    if (!studentProfile || termsSaving) return;
 
-  setTermsAccepted(checked); // update the box right away
-  setTermsSaving(true);
+    setTermsAccepted(checked); // update the box right away
+    setTermsSaving(true);
 
-  const { error } = await supabase
-    .from("profiles")
-    .update({ terms_accepted_at: checked ? new Date().toISOString() : null })
-    .eq("id", studentProfile.id);
+    const { error } = await supabase
+      .from("profiles")
+      .update({ terms_accepted_at: checked ? new Date().toISOString() : null })
+      .eq("id", studentProfile.id);
 
-  if (error) {
-    console.error(error.message);
-    setTermsAccepted(!checked); // put it back if saving failed
-    alert("Failed to save your choice. Please try again.");
-  }
-  setTermsSaving(false);
-};
+    if (error) {
+      console.error(error.message);
+      setTermsAccepted(!checked); // put it back if saving failed
+      alert("Failed to save your choice. Please try again.");
+    }
+    setTermsSaving(false);
+  };
 
   const handleAvatarClick = () => {
     fileInputRef.current?.click();
@@ -125,170 +125,169 @@ const handleTermsToggle = async (checked: boolean) => {
     }
   };
 
-  
-const handleSave = async () => {
-  if (!studentProfile || isSaving) return;
+  const handleSave = async () => {
+    if (!studentProfile || isSaving) return;
 
-  const fullName = formData.full_name.trim();
-  const newEmail = formData.email.trim().toLowerCase();
-  const currentEmail = studentProfile.email.trim().toLowerCase();
+    const fullName = formData.full_name.trim();
+    const newEmail = formData.email.trim().toLowerCase();
+    const currentEmail = studentProfile.email.trim().toLowerCase();
 
-  // Validate common fields for every role.
-  if (!fullName) {
-    alert("Full name cannot be empty.");
-    return;
-  }
-
-  if (!newEmail) {
-    alert("Email address cannot be empty.");
-    return;
-  }
-
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-  if (!emailPattern.test(newEmail)) {
-    alert("Please enter a valid email address.");
-    return;
-  }
-
-  // Validate student-only age before saving anything.
-  let parsedAge: number | null = null;
-
-  if (isStudent && formData.age.trim() !== "") {
-    parsedAge = Number(formData.age);
-
-    if (
-      !Number.isInteger(parsedAge) ||
-      parsedAge < 1 ||
-      parsedAge > 120
-    ) {
-      alert("Please enter a valid age between 1 and 120.");
-      return;
-    }
-  }
-
-  setIsSaving(true);
-
-  try {
-    // 1. Save the full name for students, admins, and superadmins.
-    const { error: profileError } = await supabase
-      .from("profiles")
-      .update({
-        full_name: fullName,
-      })
-      .eq("id", studentProfile.id);
-
-    if (profileError) {
-      console.error("Profile update error:", profileError);
-      alert(`Failed to save your name: ${profileError.message}`);
+    // Validate common fields for every role.
+    if (!fullName) {
+      alert("Full name cannot be empty.");
       return;
     }
 
-    // 2. Save additional fields only for students.
-    // Admins and superadmins do not update student_profiles.
-    if (isStudent) {
-      const { error: studentError } = await supabase
-        .from("student_profiles")
-        .update({
-          gender: formData.gender.trim() || null,
-          age: parsedAge,
-          program: formData.program.trim() || null,
-          year_section: formData.year_section.trim() || null,
-          phone: formData.phone.trim() || null,
-        })
-        .eq("id", studentProfile.id);
+    if (!newEmail) {
+      alert("Email address cannot be empty.");
+      return;
+    }
 
-      if (studentError) {
-        console.error("Student profile update error:", studentError);
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-        alert(
-          `Your name was saved, but student information failed to save: ${studentError.message}`
-        );
+    if (!emailPattern.test(newEmail)) {
+      alert("Please enter a valid email address.");
+      return;
+    }
+
+    // Validate student-only age before saving anything.
+    let parsedAge: number | null = null;
+
+    if (isStudent && formData.age.trim() !== "") {
+      parsedAge = Number(formData.age);
+
+      if (
+        !Number.isInteger(parsedAge) ||
+        parsedAge < 1 ||
+        parsedAge > 120
+      ) {
+        alert("Please enter a valid age between 1 and 120.");
         return;
       }
     }
 
-    // 3. Email changes must go through Supabase Auth.
-    // Never update profiles.email directly from the client.
-    if (newEmail !== currentEmail) {
-      const { error: emailError } = await supabase.auth.updateUser({
-        email: newEmail,
-      });
+    setIsSaving(true);
 
-      if (emailError) {
-        console.error("Email update error:", emailError);
+    try {
+      // 1. Save the full name for students, admins, and superadmins.
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .update({
+          full_name: fullName,
+        })
+        .eq("id", studentProfile.id);
+
+      if (profileError) {
+        console.error("Profile update error:", profileError);
+        alert(`Failed to save your name: ${profileError.message}`);
+        return;
+      }
+
+      // 2. Save additional fields only for students.
+      // Admins and superadmins do not update student_profiles.
+      if (isStudent) {
+        const { error: studentError } = await supabase
+          .from("student_profiles")
+          .update({
+            gender: formData.gender.trim() || null,
+            age: parsedAge,
+            program: formData.program.trim() || null,
+            year_section: formData.year_section.trim() || null,
+            phone: formData.phone.trim() || null,
+          })
+          .eq("id", studentProfile.id);
+
+        if (studentError) {
+          console.error("Student profile update error:", studentError);
+
+          alert(
+            `Your name was saved, but student information failed to save: ${studentError.message}`
+          );
+          return;
+        }
+      }
+
+      // 3. Email changes must go through Supabase Auth.
+      // Never update profiles.email directly from the client.
+      if (newEmail !== currentEmail) {
+        const { error: emailError } = await supabase.auth.updateUser({
+          email: newEmail,
+        });
+
+        if (emailError) {
+          console.error("Email update error:", emailError);
+
+          await refreshUserData();
+
+          alert(
+            `Your name${isStudent ? " and student information" : ""} were saved, but the email change failed: ${emailError.message}`
+          );
+          return;
+        }
 
         await refreshUserData();
 
         alert(
-          `Your name${isStudent ? " and student information" : ""} were saved, but the email change failed: ${emailError.message}`
+          "Your profile changes were saved. A request to change your email was submitted. Check your inbox for Supabase's confirmation instructions. Your email may not change until confirmation is complete."
         );
+
+        // Keep editing open until the email change is confirmed.
         return;
       }
 
+      // 4. Refresh the profile and close editing when everything succeeds.
       await refreshUserData();
+      setIsEditing(false);
+
+      alert("Profile saved successfully.");
+    } catch (error) {
+      console.error("Unexpected profile save error:", error);
 
       alert(
-        "Your profile changes were saved. A request to change your email was submitted. Check your inbox for Supabase's confirmation instructions. Your email may not change until confirmation is complete."
+        "An unexpected error occurred while saving your profile. Please check your saved information and try again."
       );
-
-      // Keep editing open until the email change is confirmed.
-      return;
+    } finally {
+      setIsSaving(false);
     }
-
-    // 4. Refresh the profile and close editing when everything succeeds.
-    await refreshUserData();
-    setIsEditing(false);
-
-    alert("Profile saved successfully.");
-  } catch (error) {
-    console.error("Unexpected profile save error:", error);
-
-    alert(
-      "An unexpected error occurred while saving your profile. Please check your saved information and try again."
-    );
-  } finally {
-    setIsSaving(false);
-  }
-};
-
+  };
 
   if (!studentProfile) {
     return (
-      <div className="flex-1 h-full min-h-screen bg-[#feeaee] p-8 flex items-center justify-center">
+      <div className="flex-1 min-h-0 bg-[#feeaee] p-4 sm:p-8 flex items-center justify-center">
         <p className="text-[#5a4a75]">Loading profile...</p>
       </div>
     );
   }
 
   return (
-    <div className="relative flex-1 h-full min-h-screen p-8 overflow-y-auto">
- 
-    <div aria-hidden="true" className="pointer-events-none sticky top-0 z-0 h-0">
-      <div className="absolute left-0 top-0 flex h-screen w-full items-center justify-center overflow-hidden bg-[#ffd9e8]">
-        <img
-          src="/mns-logo.png"
-          alt=""
-          className="h-[90vh] w-auto max-w-none select-none opacity-25"
-        />
+    <div className="relative flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain bg-[#ffd9e8] p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:p-8">
+      <div aria-hidden="true" className="pointer-events-none sticky top-0 z-0 h-0">
+        <div className="absolute left-0 top-0 flex h-[calc(100dvh-4rem)] lg:h-screen w-full items-center justify-center overflow-hidden">
+          <img
+            src="/mns-logo.png"
+            alt=""
+            className="w-[85vw] max-w-[420px] h-auto sm:h-[75vh] sm:w-auto sm:max-w-none lg:h-[90vh] select-none opacity-25"
+          />
+        </div>
       </div>
-    </div>
 
       <div className="relative z-10 max-w-5xl mx-auto">
-        <div className="flex items-center gap-4 text-[#39265f]">
-            <Image
-              src="/icons/settings-icon.png"
-              alt="Notification"
-              width={45}
-              height={45}
-              className="h-13 w-13 object-contain sm:h-14 sm:w-14"
-            />
-          <h1 className={`${delaGothicOne.className} text-5xl tracking-wide`} >
+        <div className="flex items-center gap-3 sm:gap-4 text-[#39265f]">
+          <Image
+            src="/icons/settings-icon.png"
+            alt="Notification"
+            width={45}
+            height={45}
+            className="h-10 w-10 shrink-0 object-contain sm:h-14 sm:w-14"
+          />
+          <h1
+            className={`${delaGothicOne.className} min-w-0 text-[1.45rem] leading-tight tracking-wide sm:text-3xl md:text-5xl md:leading-normal`}
+          >
             Profile and Settings
           </h1>
         </div>
 
-        <div className="flex items-center justify-center my-6 opacity-60">
+        <div className="flex items-center justify-center my-4 md:my-6 opacity-60">
           <div className="h-[2px] bg-[#39265f] flex-1 rounded-full"></div>
           <div className="mx-4 text-[#39265f] flex gap-1">
             <span className="w-2 h-2 rounded-full bg-[#39265f]"></span>
@@ -298,11 +297,11 @@ const handleSave = async () => {
           <div className="h-[2px] bg-[#39265f] flex-1 rounded-full"></div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-y-10 md:gap-6 mb-10 md:mb-6">
           {/* Left Column: Profile Card */}
-          <div className="md:col-span-4 bg-[linear-gradient(135deg,#8B5E80_0%,#C896BC_14%,#EBC6E2_32%,#F6DAEF_50%,#FBE6F5_58%,#E2B5D6_76%,#A67396_100%)] border-[4px] border-[#c48ab2] rounded-xl p-6 flex flex-col items-center shadow-sm relative">
-            <div className="relative mb-6 mt-4">
-              <div className="w-40 h-40 rounded-full border-[5px] border-[#895177] overflow-hidden bg-white shadow-inner">
+          <div className="md:col-span-4 min-w-0 bg-[linear-gradient(135deg,#8B5E80_0%,#C896BC_14%,#EBC6E2_32%,#F6DAEF_50%,#FBE6F5_58%,#E2B5D6_76%,#A67396_100%)] border-[4px] border-[#c48ab2] rounded-xl p-5 sm:p-6 flex flex-col items-center shadow-sm relative">
+            <div className="relative mb-5 mt-2 sm:mb-6 sm:mt-4">
+              <div className="w-28 h-28 sm:w-36 sm:h-36 xl:w-40 xl:h-40 rounded-full border-[5px] border-[#895177] overflow-hidden bg-white shadow-inner">
                 <img
                   src={studentProfile.avatar_url || "https://i.pravatar.cc/300?img=47"}
                   alt="Profile"
@@ -313,7 +312,7 @@ const handleSave = async () => {
               <button
                 onClick={handleAvatarClick}
                 disabled={isUploadingAvatar}
-                className="absolute bottom-1 right-1 bg-[#c195b6] p-2 rounded-full border-[3px] border-[#f2e1ea] hover:bg-[#a67b9a] transition-colors cursor-pointer shadow-md disabled:opacity-50"
+                className="absolute bottom-0 right-0 sm:bottom-1 sm:right-1 bg-[#c195b6] p-2.5 sm:p-2 rounded-full border-[3px] border-[#f2e1ea] hover:bg-[#a67b9a] transition-colors cursor-pointer shadow-md disabled:opacity-50"
               >
                 <Camera size={18} className="text-white" />
               </button>
@@ -327,20 +326,26 @@ const handleSave = async () => {
               />
             </div>
 
-            <div className="text-center w-full">
+            <div className="text-center w-full min-w-0">
               <h2
-                className="text-xl font-bold text-[#39265f] uppercase tracking-wide mb-2"
+                className="text-lg sm:text-xl font-bold text-[#39265f] uppercase tracking-wide mb-1.5 sm:mb-2 break-words"
                 style={{ fontFamily: "Georgia, serif" }}
               >
                 {studentProfile.full_name || "Unnamed User"}
               </h2>
               {isStudent && studentProfile.program && studentProfile.year_section ? (
-                <p className="text-[#6d5b7a] font-medium" style={{ fontFamily: "Georgia, serif" }}>
+                <p
+                  className="text-sm sm:text-base text-[#6d5b7a] font-medium break-words"
+                  style={{ fontFamily: "Georgia, serif" }}
+                >
                   {studentProfile.program} - {studentProfile.year_section}
                 </p>
               ) : (
                 !isStudent && (
-                  <p className="text-[#6d5b7a] font-medium uppercase tracking-wide" style={{ fontFamily: "Georgia, serif" }}>
+                  <p
+                    className="text-sm sm:text-base text-[#6d5b7a] font-medium uppercase tracking-wide"
+                    style={{ fontFamily: "Georgia, serif" }}
+                  >
                     {role}
                   </p>
                 )
@@ -349,55 +354,61 @@ const handleSave = async () => {
           </div>
 
           {/* Right Column: Personal Information */}
-          <div className="md:col-span-8 bg-[#dfb5d1]/80 border-[4px] border-[#dfb5d1] rounded-xl p-8 pt-10 relative shadow-sm flex flex-col justify-between">
-            <div className="absolute -top-5 left-1/2 -translate-x-1/2 bg-[#c48ab2] text-white px-8 py-2 rounded-xl shadow-sm border border-[#c48ab2]">
-              <h3 className="font-semibold text-xl tracking-wide" style={{ fontFamily: "Georgia, serif" }}>
+          <div className="md:col-span-8 min-w-0 bg-[#dfb5d1]/80 border-[4px] border-[#dfb5d1] rounded-xl p-4 pt-9 sm:p-6 sm:pt-10 md:p-8 md:pt-10 relative shadow-sm flex flex-col justify-between">
+            <div className="absolute -top-4 sm:-top-5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#c48ab2] text-white px-5 py-1.5 sm:px-8 sm:py-2 rounded-xl shadow-sm border border-[#c48ab2]">
+              <h3 className="font-semibold text-base sm:text-xl tracking-wide" style={{ fontFamily: "Georgia, serif" }}>
                 Personal Information
               </h3>
             </div>
 
             <div className="border border-[#cbaebd] rounded-md overflow-hidden bg-white/40 flex-1 flex flex-col shadow-inner">
               {/* Full Name — editable for everyone. Gender/Age only shown for students. */}
-              <div className="flex border-b border-[#cbaebd]">
-                <div className="flex-1 p-2 px-3 border-r border-[#cbaebd]">
+              <div className="flex flex-col sm:flex-row border-b border-[#cbaebd]">
+                <div
+                  className={`min-w-0 flex-1 p-2.5 px-3 ${
+                    isStudent
+                      ? "border-b sm:border-b-0 sm:border-r border-[#cbaebd]"
+                      : ""
+                  }`}
+                >
                   <p className="text-xs font-bold text-[#39265f]">Full Name</p>
                   {isEditing ? (
                     <input
                       value={formData.full_name}
                       onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
-                      className="text-[#7c6a8f] text-[15px] bg-white/60 rounded px-1 w-full"
+                      className="text-[#7c6a8f] text-base sm:text-[15px] bg-white/60 rounded px-2 py-1 sm:px-1 sm:py-0 mt-0.5 sm:mt-0 w-full focus:outline-none focus:ring-2 focus:ring-[#956084]/40"
                     />
                   ) : (
-                    <p className="text-[#7c6a8f] text-[15px]" style={{ fontFamily: "Georgia, serif" }}>
+                    <p className="text-[#7c6a8f] text-[15px] break-words" style={{ fontFamily: "Georgia, serif" }}>
                       {studentProfile.full_name || "—"}
                     </p>
                   )}
                 </div>
 
                 {isStudent && (
-                  <>
-                    <div className="w-24 p-2 px-3 border-r border-[#cbaebd]">
+                  <div className="flex sm:contents">
+                    <div className="min-w-0 flex-1 sm:flex-none sm:w-24 p-2.5 px-3 border-r border-[#cbaebd]">
                       <p className="text-xs font-bold text-[#39265f]">Gender</p>
                       {isEditing ? (
                         <input
                           value={formData.gender}
                           onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-                          className="text-[#7c6a8f] text-[15px] bg-white/60 rounded px-1 w-full"
+                          className="text-[#7c6a8f] text-base sm:text-[15px] bg-white/60 rounded px-2 py-1 sm:px-1 sm:py-0 mt-0.5 sm:mt-0 w-full focus:outline-none focus:ring-2 focus:ring-[#956084]/40"
                         />
                       ) : (
-                        <p className="text-[#7c6a8f] text-[15px]" style={{ fontFamily: "Georgia, serif" }}>
+                        <p className="text-[#7c6a8f] text-[15px] break-words" style={{ fontFamily: "Georgia, serif" }}>
                           {studentProfile.gender ?? "—"}
                         </p>
                       )}
                     </div>
-                    <div className="w-20 p-2 px-3">
+                    <div className="w-24 sm:w-20 shrink-0 p-2.5 px-3">
                       <p className="text-xs font-bold text-[#39265f]">Age</p>
                       {isEditing ? (
                         <input
                           type="number"
                           value={formData.age}
                           onChange={(e) => setFormData({ ...formData, age: e.target.value })}
-                          className="text-[#7c6a8f] text-[15px] bg-white/60 rounded px-1 w-full"
+                          className="text-[#7c6a8f] text-base sm:text-[15px] bg-white/60 rounded px-2 py-1 sm:px-1 sm:py-0 mt-0.5 sm:mt-0 w-full focus:outline-none focus:ring-2 focus:ring-[#956084]/40"
                         />
                       ) : (
                         <p className="text-[#7c6a8f] text-[15px]" style={{ fontFamily: "Georgia, serif" }}>
@@ -405,13 +416,13 @@ const handleSave = async () => {
                         </p>
                       )}
                     </div>
-                  </>
+                  </div>
                 )}
               </div>
 
               {/* Role — shown for admin/superadmin instead of student-only fields */}
               {!isStudent && (
-                <div className="p-2 px-3 border-b border-[#cbaebd]">
+                <div className="p-2.5 px-3 border-b border-[#cbaebd]">
                   <p className="text-xs font-bold text-[#39265f]">Role</p>
                   <p className="text-[#7c6a8f] text-[15px] capitalize" style={{ fontFamily: "Georgia, serif" }}>
                     {role}
@@ -421,32 +432,32 @@ const handleSave = async () => {
 
               {/* Student-only rows */}
               {isStudent && studentProfile.student_number && (
-                <div className="p-2 px-3 border-b border-[#cbaebd]">
+                <div className="p-2.5 px-3 border-b border-[#cbaebd]">
                   <p className="text-xs font-bold text-[#39265f]">Student Number</p>
-                  <p className="text-[#7c6a8f] text-[15px]" style={{ fontFamily: "Georgia, serif" }}>
+                  <p className="text-[#7c6a8f] text-[15px] break-words" style={{ fontFamily: "Georgia, serif" }}>
                     {studentProfile.student_number}
                   </p>
                 </div>
               )}
 
               {isStudent && (
-                <div className="p-2 px-3 border-b border-[#cbaebd]">
+                <div className="p-2.5 px-3 border-b border-[#cbaebd]">
                   <p className="text-xs font-bold text-[#39265f]">Program/Year/Section</p>
                   {isEditing ? (
-                    <div className="flex gap-2">
+                    <div className="flex flex-col gap-2 mt-0.5 sm:mt-0 sm:flex-row">
                       <input
                         value={formData.program}
                         onChange={(e) => setFormData({ ...formData, program: e.target.value })}
-                        className="text-[#7c6a8f] text-[15px] bg-white/60 rounded px-1 flex-1"
+                        className="text-[#7c6a8f] text-base sm:text-[15px] bg-white/60 rounded px-2 py-1 sm:px-1 sm:py-0 flex-1 min-w-0 focus:outline-none focus:ring-2 focus:ring-[#956084]/40"
                       />
                       <input
                         value={formData.year_section}
                         onChange={(e) => setFormData({ ...formData, year_section: e.target.value })}
-                        className="text-[#7c6a8f] text-[15px] bg-white/60 rounded px-1 w-20"
+                        className="text-[#7c6a8f] text-base sm:text-[15px] bg-white/60 rounded px-2 py-1 sm:px-1 sm:py-0 w-full sm:w-20 focus:outline-none focus:ring-2 focus:ring-[#956084]/40"
                       />
                     </div>
                   ) : (
-                    <p className="text-[#7c6a8f] text-[15px]" style={{ fontFamily: "Georgia, serif" }}>
+                    <p className="text-[#7c6a8f] text-[15px] break-words" style={{ fontFamily: "Georgia, serif" }}>
                       {studentProfile.program} - {studentProfile.year_section}
                     </p>
                   )}
@@ -454,16 +465,16 @@ const handleSave = async () => {
               )}
 
               {/* Email — editable for everyone */}
-              <div className="p-2 px-3 border-b border-[#cbaebd]">
+              <div className="p-2.5 px-3 border-b border-[#cbaebd]">
                 <p className="text-xs font-bold text-[#39265f]">Email Address</p>
                 {isEditing ? (
                   <input
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="text-[#7c6a8f] text-[15px] bg-white/60 rounded px-1 w-full"
+                    className="text-[#7c6a8f] text-base sm:text-[15px] bg-white/60 rounded px-2 py-1 sm:px-1 sm:py-0 mt-0.5 sm:mt-0 w-full focus:outline-none focus:ring-2 focus:ring-[#956084]/40"
                   />
                 ) : (
-                  <p className="text-[#7c6a8f] text-[15px]" style={{ fontFamily: "Georgia, serif" }}>
+                  <p className="text-[#7c6a8f] text-[15px] break-all" style={{ fontFamily: "Georgia, serif" }}>
                     {studentProfile.email}
                   </p>
                 )}
@@ -471,16 +482,16 @@ const handleSave = async () => {
 
               {/* Phone — student-only field for now */}
               {isStudent && (
-                <div className="p-2 px-3">
+                <div className="p-2.5 px-3">
                   <p className="text-xs font-bold text-[#39265f]">Phone Number</p>
                   {isEditing ? (
                     <input
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="text-[#7c6a8f] text-[15px] bg-white/60 rounded px-1 w-full"
+                      className="text-[#7c6a8f] text-base sm:text-[15px] bg-white/60 rounded px-2 py-1 sm:px-1 sm:py-0 mt-0.5 sm:mt-0 w-full focus:outline-none focus:ring-2 focus:ring-[#956084]/40"
                     />
                   ) : (
-                    <p className="text-[#7c6a8f] text-[15px]" style={{ fontFamily: "Georgia, serif" }}>
+                    <p className="text-[#7c6a8f] text-[15px] break-words" style={{ fontFamily: "Georgia, serif" }}>
                       {studentProfile.phone ?? "—"}
                     </p>
                   )}
@@ -489,18 +500,18 @@ const handleSave = async () => {
             </div>
 
             {isEditing ? (
-              <div className="flex gap-3 mt-4">
+              <div className="flex gap-2.5 sm:gap-3 mt-4">
                 <button
                   onClick={handleSave}
                   disabled={isSaving}
-                  className="flex-1 bg-[#67d953] hover:brightness-105 text-[#1f3b16] py-2 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors shadow-sm disabled:opacity-60"
+                  className="flex-1 min-h-[44px] sm:min-h-0 bg-[#67d953] hover:brightness-105 text-[#1f3b16] py-2.5 sm:py-2 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors shadow-sm disabled:opacity-60"
                 >
                   <Check size={16} /> {isSaving ? "Saving..." : "Save"}
                 </button>
                 <button
                   onClick={() => setIsEditing(false)}
                   disabled={isSaving}
-                  className="flex-1 bg-[#d3bbcc] hover:brightness-95 text-[#39265f] py-2 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors shadow-sm"
+                  className="flex-1 min-h-[44px] sm:min-h-0 bg-[#d3bbcc] hover:brightness-95 text-[#39265f] py-2.5 sm:py-2 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors shadow-sm"
                 >
                   <X size={16} /> Cancel
                 </button>
@@ -508,7 +519,7 @@ const handleSave = async () => {
             ) : (
               <button
                 onClick={() => setIsEditing(true)}
-                className="mt-4 w-full bg-[#c48ab2] hover:bg-[#956084] text-white py-2 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors shadow-sm"
+                className="mt-4 w-full min-h-[44px] sm:min-h-0 bg-[#c48ab2] hover:bg-[#956084] text-white py-2.5 sm:py-2 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors shadow-sm"
               >
                 Edit Profile <Edit2 size={16} />
               </button>
@@ -516,25 +527,27 @@ const handleSave = async () => {
           </div>
         </div>
 
-            <div className="bg-[#dfb5d1]/80 border-[4px] border-[#dfb5d1] rounded-xl p-8 pt-10 relative shadow-sm">
-          <div className="absolute -top-5 left-6 bg-[#c48ab2] text-white px-20 py-2 rounded-xl shadow-sm border border-[#c48ab2]">
-            <h3 className="font-semibold text-xl tracking-wide" style={{ fontFamily: "Georgia, serif" }}>
+        <div className="bg-[#dfb5d1]/80 border-[4px] border-[#dfb5d1] rounded-xl p-4 pt-9 sm:p-6 sm:pt-10 md:p-8 md:pt-10 relative shadow-sm">
+          <div className="absolute -top-4 sm:-top-5 left-1/2 -translate-x-1/2 sm:left-6 sm:translate-x-0 whitespace-nowrap bg-[#c48ab2] text-white px-10 py-1.5 sm:px-20 sm:py-2 rounded-xl shadow-sm border border-[#c48ab2]">
+            <h3 className="font-semibold text-base sm:text-xl tracking-wide" style={{ fontFamily: "Georgia, serif" }}>
               Account
             </h3>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-6 mt-2">
             <button
               onClick={() => setPasswordOpen(true)}
-              className="w-full h-[60px] rounded-lg font-semibold text-white shadow-md transition-all hover:scale-[1.02] active:scale-95 bg-[linear-gradient(105deg,#B97CA5_0%,#A5779F_35%,#8E7FBA_68%,#5E4A6F_100%)]"
+              className="w-full min-h-[54px] sm:min-h-0 sm:h-[60px] px-4 py-2 rounded-lg text-sm sm:text-base font-semibold text-white shadow-md transition-all hover:scale-[1.02] active:scale-95 bg-[linear-gradient(105deg,#B97CA5_0%,#A5779F_35%,#8E7FBA_68%,#5E4A6F_100%)]"
             >
               Change Password
             </button>
 
-            <button type="button" onClick={() => setLegalOpen(true)}
-            className="w-full h-[60px] rounded-lg font-semibold text-white shadow-md transition-all hover:scale-[1.02] active:scale-95 bg-[linear-gradient(105deg,#B97CA5_0%,#A5779F_35%,#8E7FBA_68%,#5E4A6F_100%)]"
-              >
-               Privacy Policy &amp; Terms
+            <button
+              type="button"
+              onClick={() => setLegalOpen(true)}
+              className="w-full min-h-[54px] sm:min-h-0 sm:h-[60px] px-4 py-2 rounded-lg text-sm sm:text-base font-semibold text-white shadow-md transition-all hover:scale-[1.02] active:scale-95 bg-[linear-gradient(105deg,#B97CA5_0%,#A5779F_35%,#8E7FBA_68%,#5E4A6F_100%)]"
+            >
+              Privacy Policy &amp; Terms
             </button>
 
             <PrivacyTermsModal
@@ -544,31 +557,31 @@ const handleSave = async () => {
               termsSaving={termsSaving}
               onTermsToggle={handleTermsToggle}
             />
-            
+
             <ChangePasswordModal
               open={passwordOpen}
               email={studentProfile.email}
               onClose={() => setPasswordOpen(false)}
             />
 
-            <label className="md:col-span-2 flex items-center justify-center gap-3 cursor-pointer select-none text-[#39265f]">
-            <input
-              type="checkbox"
-              checked={termsAccepted}
-              disabled={termsSaving}
-              onChange={(e) => handleTermsToggle(e.target.checked)}
-              className="h-5 w-5 cursor-pointer accent-[#8E4F7F] disabled:opacity-50"
-            />
-            <span
-              className="text-sm font-semibold"
-              style={{ fontFamily: "Georgia, serif" }}
-            >
-              I have read and agree to the Privacy Policy &amp; Terms
-            </span>
-          </label>
+            <label className="md:col-span-2 flex items-start sm:items-center justify-center gap-2.5 sm:gap-3 cursor-pointer select-none text-[#39265f] pt-1 sm:pt-0">
+              <input
+                type="checkbox"
+                checked={termsAccepted}
+                disabled={termsSaving}
+                onChange={(e) => handleTermsToggle(e.target.checked)}
+                className="mt-0.5 sm:mt-0 h-5 w-5 shrink-0 cursor-pointer accent-[#8E4F7F] disabled:opacity-50"
+              />
+              <span
+                className="text-xs sm:text-sm font-semibold leading-snug"
+                style={{ fontFamily: "Georgia, serif" }}
+              >
+                I have read and agree to the Privacy Policy &amp; Terms
+              </span>
+            </label>
           </div>
         </div>
-          </div>
-        </div>
+      </div>
+    </div>
   );
 }

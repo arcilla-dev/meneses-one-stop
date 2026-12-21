@@ -50,29 +50,29 @@ export default function MyAppointmentsTab({ appointments, onCancelAppointment, o
   }
 
   return (
-    <section className="w-full rounded-md border border-[#956887] bg-[#f4d4e7] p-3.5 shadow-sm">
+    <section className="w-full min-w-0 rounded-md border border-[#956887] bg-[#f4d4e7] p-3 shadow-sm sm:p-3.5">
       <h2 className={`${registrarDisplayFont.className} mb-3 text-center text-[17px] leading-tight text-[#48305d]`}>My Appointments</h2>
       {appointments.length === 0 ? (
-        <div className="flex min-h-48 flex-col items-center justify-center text-center text-[#48305d]">
+        <div className="flex min-h-48 flex-col items-center justify-center px-2 text-center text-[#48305d]">
           <p className="text-lg font-semibold">No appointments yet.</p>
           <button
             type="button"
             onClick={() => onTabChange('Request Schedule')}
-            className="mt-3 rounded-md bg-[#d8a6c7] px-4 py-2 text-sm font-bold text-[#48305d] transition-colors hover:bg-[#c58bb1] hover:text-white"
+            className="mt-3 min-h-[44px] rounded-md bg-[#d8a6c7] px-4 py-2 text-sm font-bold text-[#48305d] transition-colors hover:bg-[#c58bb1] hover:text-white sm:min-h-0"
           >
             Request a Schedule
           </button>
         </div>
       ) : (
         <>
-          <div role="group" aria-label="Filter appointments by status" className="mb-4 flex flex-wrap gap-1 rounded-md bg-[#e8c3da] p-1">
+          <div role="group" aria-label="Filter appointments by status" className="mb-4 flex flex-wrap gap-1.5 rounded-md bg-[#e8c3da] p-1.5 sm:gap-1 sm:p-1">
             {filters.map((filter) => (
               <button
                 key={filter}
                 type="button"
                 aria-pressed={activeFilter === filter}
                 onClick={() => setActiveFilter(filter)}
-                className={`rounded-md px-3 py-2 text-sm font-semibold transition-colors ${
+                className={`min-h-[36px] whitespace-nowrap rounded-md px-2.5 py-2 text-xs font-semibold transition-colors sm:min-h-0 sm:px-3 sm:text-sm ${
                   activeFilter === filter ? 'bg-[#87577d] text-white shadow-sm' : 'text-[#48305d] hover:bg-[#d8a6c7]'
                 }`}
               >
@@ -81,7 +81,7 @@ export default function MyAppointmentsTab({ appointments, onCancelAppointment, o
             ))}
           </div>
           {filtered.length === 0 ? (
-            <div className="flex min-h-32 items-center justify-center text-center text-[#48305d]">
+            <div className="flex min-h-32 items-center justify-center px-2 text-center text-[#48305d]">
               <p className="text-base font-semibold">No {activeFilter.toLowerCase()} appointments.</p>
             </div>
           ) : (

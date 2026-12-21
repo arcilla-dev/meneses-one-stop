@@ -34,7 +34,7 @@ interface Props {
 }
 
 const fieldClass =
-  'w-full rounded-md border border-[#a27d9a] bg-[#f9e6f1] px-3 py-2 text-sm text-[#45324f] outline-none focus:ring-2 focus:ring-[#87577d]';
+  'block w-full min-w-0 max-w-full min-h-[44px] rounded-md border border-[#a27d9a] bg-[#f9e6f1] px-3 py-2 text-base text-[#45324f] outline-none focus:ring-2 focus:ring-[#87577d] sm:min-h-0 sm:text-sm';
 const labelClass = 'mb-1 block text-sm font-bold text-[#48305d]';
 const activeStatuses = ['Pending', 'Approved'];
 
@@ -139,15 +139,15 @@ export default function RequestScheduleTab({ appointments, services, onSubmit, o
   }
 
   return (
-    <div className="grid w-full gap-4 lg:grid-cols-5">
-      <div className="space-y-3 lg:col-span-3">
-        <div className="rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
+    <div className="grid w-full min-w-0 gap-4 lg:grid-cols-5">
+      <div className="min-w-0 space-y-3 lg:col-span-3">
+        <div className="rounded-md border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-800 sm:px-4 sm:py-3 sm:text-sm">
           For emergencies, go to the clinic immediately. Do not use this form.
         </div>
-        <section className="w-full rounded-md border border-[#956887] bg-[#f4d4e7] p-4 shadow-sm">
+        <section className="w-full min-w-0 rounded-md border border-[#956887] bg-[#f4d4e7] p-3.5 shadow-sm sm:p-4">
           <h2 className={`${registrarDisplayFont.className} mb-4 text-center text-[17px] leading-tight text-[#48305d]`}>Request Schedule</h2>
-          <form onSubmit={handleSubmit} noValidate className="space-y-4">
-            <fieldset>
+          <form onSubmit={handleSubmit} noValidate className="min-w-0 space-y-4">
+            <fieldset className="min-w-0">
               <legend className="mb-2 text-sm font-bold text-[#48305d]">
                 Select Service <span aria-hidden="true">*</span>
               </legend>
@@ -155,7 +155,7 @@ export default function RequestScheduleTab({ appointments, services, onSubmit, o
                 {serviceOptions.map((option) => (
                   <label
                     key={option}
-                    className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm text-[#45324f] ${
+                    className={`flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-md border px-3 py-2.5 text-sm text-[#45324f] sm:min-h-0 sm:gap-2 sm:py-2 ${
                       service === option ? 'border-[#87577d] bg-[#e8c3da]' : 'border-[#c7a2bb] bg-[#f9e6f1]'
                     }`}
                   >
@@ -168,9 +168,9 @@ export default function RequestScheduleTab({ appointments, services, onSubmit, o
                         updateField(setService, option, 'service');
                         setOtherService('');
                       }}
-                      className="accent-[#87577d]"
+                      className="h-4 w-4 shrink-0 accent-[#87577d]"
                     />
-                    {option}
+                    <span className="min-w-0 break-words">{option}</span>
                   </label>
                 ))}
               </div>
@@ -195,13 +195,13 @@ export default function RequestScheduleTab({ appointments, services, onSubmit, o
             )}
 
             {service === 'Medical Certificate' && (
-              <p className="rounded-md bg-[#e8c3da] px-3 py-2 text-sm text-[#48305d]">
+              <p className="break-words rounded-md bg-[#e8c3da] px-3 py-2 text-sm text-[#48305d]">
                 For a medical certificate, please {CLAIM_REMINDER} when claiming. No payment or fee is required.
               </p>
             )}
 
             {hasPendingForService && resolvedService && (
-              <p className="rounded-md bg-yellow-100 px-3 py-2 text-sm text-yellow-800">
+              <p className="break-words rounded-md bg-yellow-100 px-3 py-2 text-sm text-yellow-800">
                 You already have a pending request for this service.
               </p>
             )}
@@ -258,16 +258,16 @@ export default function RequestScheduleTab({ appointments, services, onSubmit, o
             </div>
 
             {formError && (
-              <p role="alert" className="rounded-md bg-red-100 px-3 py-2 text-sm font-semibold text-red-700">{formError}</p>
+              <p role="alert" className="break-words rounded-md bg-red-100 px-3 py-2 text-sm font-semibold text-red-700">{formError}</p>
             )}
             {successMessage && (
-              <p role="status" className="rounded-md bg-green-100 px-3 py-2 text-sm font-semibold text-green-800">{successMessage}</p>
+              <p role="status" className="break-words rounded-md bg-green-100 px-3 py-2 text-sm font-semibold text-green-800">{successMessage}</p>
             )}
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-lg bg-[#87577d] py-3 text-lg font-bold text-white transition-colors hover:bg-[#71476b] disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-[48px] w-full rounded-lg bg-[#87577d] py-3 text-base font-bold text-white transition-colors hover:bg-[#71476b] disabled:cursor-not-allowed disabled:opacity-50 sm:text-lg"
             >
               {isSubmitting ? 'Submitting...' : 'Submit Request'}
             </button>
@@ -275,13 +275,13 @@ export default function RequestScheduleTab({ appointments, services, onSubmit, o
         </section>
       </div>
 
-      <section className="h-fit w-full rounded-md border border-[#956887] bg-[#f4d4e7] p-4 shadow-sm lg:col-span-2">
+      <section className="h-fit w-full min-w-0 rounded-md border border-[#956887] bg-[#f4d4e7] p-3.5 shadow-sm sm:p-4 lg:col-span-2">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className={`${registrarDisplayFont.className} text-[17px] leading-tight text-[#48305d]`}>Upcoming Appointments</h2>
+          <h2 className={`${registrarDisplayFont.className} min-w-0 text-[17px] leading-tight text-[#48305d]`}>Upcoming Appointments</h2>
           <button
             type="button"
             onClick={() => onNavigate('My Appointments')}
-            className="shrink-0 rounded-md px-2 py-1 text-xs font-semibold text-[#684f6c] transition-colors hover:bg-[#e8c3da] hover:text-[#48305d]"
+            className="shrink-0 whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-semibold text-[#684f6c] transition-colors hover:bg-[#e8c3da] hover:text-[#48305d] sm:px-2 sm:py-1"
           >
             View all
           </button>
@@ -293,13 +293,15 @@ export default function RequestScheduleTab({ appointments, services, onSubmit, o
               return (
                 <li key={a.id} className="flex items-start gap-2 rounded-md bg-[#e8c3da] p-3 text-[#392641]">
                   <Icon className="mt-0.5 h-5 w-5 shrink-0 text-[#8c6895]" aria-hidden="true" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold">{a.service}</p>
-                    <p className="text-xs text-[#684f6c]">
-                      {formatDisplayDate(a.date)} &bull; {formatTimeRange(a.timeStart, a.timeEnd)}
-                    </p>
+                  <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5 sm:flex-row sm:items-start sm:gap-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words text-sm font-bold">{a.service}</p>
+                      <p className="text-xs text-[#684f6c]">
+                        {formatDisplayDate(a.date)} &bull; {formatTimeRange(a.timeStart, a.timeEnd)}
+                      </p>
+                    </div>
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${statusStyles[a.status]}`}>{a.status}</span>
                   </div>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${statusStyles[a.status]}`}>{a.status}</span>
                 </li>
               );
             })}

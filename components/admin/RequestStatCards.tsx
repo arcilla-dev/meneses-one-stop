@@ -70,7 +70,7 @@ const CARDS: CardConfig[] = [
 ];
 
 const CARD_BASE =
-  "relative overflow-hidden w-full h-[110px] flex items-center justify-between gap-3 p-4 rounded-xl text-left text-white shadow-[0_2px_4px_rgba(0,0,0,0.12)]";
+  "relative overflow-hidden w-full min-h-[88px] sm:h-[110px] flex items-center justify-between gap-2 sm:gap-3 p-3 sm:p-4 rounded-xl text-left text-white shadow-[0_2px_4px_rgba(0,0,0,0.12)]";
 
 function BreakdownPanel({ data }: { data: StatBreakdown }) {
   const sum = data.documents + data.subjects;
@@ -117,16 +117,21 @@ function CardContent({
       {/* Faint status icon behind the number */}
       <Icon
         aria-hidden="true"
-        size={92}
         strokeWidth={1.5}
-        className={`absolute -left-3 -bottom-4 opacity-25 ${accent}`}
+        className={`absolute -left-2 -bottom-3 h-[64px] w-[64px] sm:-left-3 sm:-bottom-4 sm:h-[92px] sm:w-[92px] opacity-25 ${accent}`}
       />
 
       <div className="relative flex flex-col min-w-0">
-        <span className="text-lg font-bold leading-tight" style={{ fontFamily: "Georgia, serif" }}>
+        <span
+          className="text-sm sm:text-base lg:text-lg font-bold leading-tight"
+          style={{ fontFamily: "Georgia, serif" }}
+        >
           {label}
         </span>
-        <span className="text-5xl font-semibold leading-none mt-1" style={{ fontFamily: "Georgia, serif" }}>
+        <span
+          className="text-3xl sm:text-4xl lg:text-5xl font-semibold leading-none mt-1 tabular-nums"
+          style={{ fontFamily: "Georgia, serif" }}
+        >
           {loading ? "—" : value.toLocaleString("en-US")}
         </span>
       </div>
@@ -151,7 +156,7 @@ export default function RequestStatCards({
   const values: Record<StatKey, number> = { total, pending, approved, rejected };
 
   return (
-    <div className={`grid grid-cols-2 md:grid-cols-4 gap-4 ${className}`}>
+    <div className={`grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4 ${className}`}>
       {CARDS.map((config) => {
         const content = (
           <CardContent

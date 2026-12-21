@@ -51,7 +51,7 @@ const CONTROL_IDLE = "bg-[#D8ABCA] text-white";
 const CONTROL_ACTIVE = "bg-[#C48AB2] text-white ring-2 ring-offset-2 ring-[#39265f]/30";
 
 const FIELD_CLASS =
-  "w-full px-4 py-3 rounded-xl bg-[#f4e1eb] border border-[#d3bbcc] text-[#39265f] placeholder:text-[#5a4a75]/70 focus:outline-none focus:border-[#9b51e0]";
+  "w-full px-4 py-2.5 sm:py-3 rounded-xl bg-[#f4e1eb] border border-[#d3bbcc] text-base sm:text-sm md:text-base text-[#39265f] placeholder:text-[#5a4a75]/70 focus:outline-none focus:border-[#9b51e0]";
 
 const timeAgo = (iso: string, now: number) => {
   const minutes = Math.floor(Math.max(0, now - new Date(iso).getTime()) / 60000);
@@ -224,17 +224,26 @@ export default function ManageAnnouncementsPage() {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 bg-[#FEEAEE]">
+    <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain bg-[#FEEAEE] p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:p-6 lg:p-8">
       <div className="max-w-4xl mx-auto">
         {/* Header Section */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4 text-[#402A5D]">
-            <Megaphone size={48} strokeWidth={1.5} className="fill-[#402A5D] text-[#402A5D]" />
-            <div>
-              <h1 className="text-5xl font-semibold tracking-wide" style={{ fontFamily: "Georgia, serif" }}>
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 sm:gap-4">
+          <div className="flex items-center gap-3 sm:gap-4 text-[#402A5D] min-w-0">
+            <Megaphone
+              strokeWidth={1.5}
+              className="h-9 w-9 sm:h-12 sm:w-12 shrink-0 fill-[#402A5D] text-[#402A5D]"
+            />
+            <div className="min-w-0">
+              <h1
+                className="text-[1.75rem] leading-tight sm:text-4xl md:text-5xl font-semibold tracking-wide break-words"
+                style={{ fontFamily: "Georgia, serif" }}
+              >
                 Announcements
               </h1>
-              <p className="text-sm text-[#5a4a75] mt-1" style={{ fontFamily: "Georgia, serif" }}>
+              <p
+                className="text-xs sm:text-sm text-[#5a4a75] mt-0.5 sm:mt-1"
+                style={{ fontFamily: "Georgia, serif" }}
+              >
                 Manage announcements
               </p>
             </div>
@@ -243,15 +252,15 @@ export default function ManageAnnouncementsPage() {
           <button
             type="button"
             onClick={openCreate}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#f4e1eb] border border-[#d3bbcc] text-[#39265f] text-sm font-bold shadow-sm transition-transform hover:scale-105 hover:border-[#9b51e0] active:scale-95"
+            className="flex w-full sm:w-auto items-center justify-center gap-2 min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 rounded-lg bg-[#f4e1eb] border border-[#d3bbcc] text-[#39265f] text-sm font-bold shadow-sm transition-transform hover:scale-[1.02] sm:hover:scale-105 hover:border-[#9b51e0] active:scale-95"
           >
-            <Megaphone size={18} />
+            <Megaphone size={18} className="shrink-0" />
             Make new announcement
           </button>
         </div>
 
         {/* Decorative Divider (same as notifications) */}
-        <div className="flex items-center justify-center my-6 opacity-60">
+        <div className="flex items-center justify-center my-4 md:my-6 opacity-60">
           <div className="h-[2px] bg-[#39265f] flex-1 rounded-full"></div>
           <div className="mx-4 text-[#39265f] flex gap-1">
             <span className="w-2 h-2 rounded-full bg-[#39265f]"></span>
@@ -262,13 +271,13 @@ export default function ManageAnnouncementsPage() {
         </div>
 
         {/* Sort dropdown + Search toggle */}
-        <div className="flex items-center justify-between gap-4 mb-4">
-          <div className="relative">
+        <div className="flex items-center justify-between gap-2.5 sm:gap-4 mb-4">
+          <div className="relative flex-1 sm:flex-none min-w-0">
             <select
               aria-label="Sort announcements"
               value={sort}
               onChange={(e) => setSort(e.target.value as SortOption)}
-              className={`appearance-none cursor-pointer py-2 pl-5 pr-12 rounded-lg font-bold text-lg shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39265f]/40 ${CONTROL_ACTIVE}`}
+              className={`w-full sm:w-auto min-h-[44px] sm:min-h-0 appearance-none cursor-pointer py-2 pl-4 pr-10 sm:pl-5 sm:pr-12 rounded-lg font-bold text-base sm:text-lg shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39265f]/40 ${CONTROL_ACTIVE}`}
             >
               {SORT_OPTIONS.map((option) => (
                 <option key={option} value={option} className="text-[#39265f] bg-[#f4e1eb]">
@@ -277,9 +286,8 @@ export default function ManageAnnouncementsPage() {
               ))}
             </select>
             <ChevronDown
-              size={22}
               strokeWidth={3}
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#39265f]"
+              className="pointer-events-none absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 h-5 w-5 sm:h-[22px] sm:w-[22px] text-[#39265f]"
             />
           </div>
 
@@ -291,11 +299,11 @@ export default function ManageAnnouncementsPage() {
               setShowSearch((prev) => !prev);
               if (showSearch) setQuery("");
             }}
-            className={`shrink-0 w-14 h-10 flex items-center justify-center rounded-lg shadow-sm transition-transform hover:scale-105 active:scale-95 ${
+            className={`shrink-0 w-12 sm:w-14 h-11 sm:h-10 flex items-center justify-center rounded-lg shadow-sm transition-transform hover:scale-105 active:scale-95 ${
               showSearch ? CONTROL_ACTIVE : CONTROL_IDLE
             }`}
           >
-            <Search size={24} strokeWidth={2.5} />
+            <Search className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
           </button>
         </div>
 
@@ -312,7 +320,7 @@ export default function ManageAnnouncementsPage() {
         )}
 
         {/* Thin rule between controls and list */}
-        <div className="h-px bg-[#39265f]/40 mb-4 mx-4" />
+        <div className="h-px bg-[#39265f]/40 mb-4 mx-0 sm:mx-4" />
 
         {/* List Section */}
         {loading ? (
@@ -335,7 +343,7 @@ export default function ManageAnnouncementsPage() {
               : "No announcements yet. Use “Make new announcement” to post the first one."}
           </p>
         ) : (
-          <div className="flex flex-col gap-3 max-h-[60vh] overflow-y-auto pr-2">
+          <div className="flex flex-col gap-2.5 sm:gap-3 max-h-[60dvh] lg:max-h-[60vh] overflow-y-auto overscroll-contain pr-1 sm:pr-2">
             {visibleAnnouncements.map((item) => {
               const Icon = getIconForType(item.announcement_type);
               const isExpanded = expandedId === item.id;
@@ -343,46 +351,62 @@ export default function ManageAnnouncementsPage() {
               return (
                 <div key={item.id} className="flex items-stretch gap-1">
                   {/* Announcement card */}
-                  <div className="flex-1 min-w-0 flex items-center justify-between gap-4 p-4 rounded-xl shadow-[0_2px_4px_rgba(0,0,0,0.05)] transition-colors duration-200 hover:border-[#9b51e0] bg-gradient-to-r from-[#efd9e7] to-[#f4e1eb] border border-[#d3bbcc]">
+                  <div className="flex-1 min-w-0 flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-4 rounded-xl shadow-[0_2px_4px_rgba(0,0,0,0.05)] transition-colors duration-200 hover:border-[#9b51e0] bg-gradient-to-r from-[#efd9e7] to-[#f4e1eb] border border-[#d3bbcc]">
                     <button
                       type="button"
                       aria-expanded={isExpanded}
                       onClick={() => setExpandedId(isExpanded ? null : item.id)}
-                      className={`flex-1 min-w-0 text-left flex gap-5 cursor-pointer ${
-                        isExpanded ? "items-start" : "items-center"
+                      className={`flex-1 min-w-0 text-left flex gap-3 sm:gap-5 cursor-pointer ${
+                        isExpanded ? "items-start" : "items-start sm:items-center"
                       }`}
                     >
-                      <div className="shrink-0 w-14 h-14 rounded-full bg-gradient-to-br from-[#a686b3] to-[#6d5b7a] flex items-center justify-center shadow-inner">
-                        <Icon size={28} className="text-[#e2d5e3]" />
+                      <div className="shrink-0 w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-[#a686b3] to-[#6d5b7a] flex items-center justify-center shadow-inner">
+                        <Icon className="h-5 w-5 sm:h-7 sm:w-7 text-[#e2d5e3]" />
                       </div>
 
-                      <div className="flex flex-col min-w-0">
+                      <div className="flex flex-col min-w-0 flex-1">
                         <h3
-                          className={`text-[1.15rem] font-bold text-[#39265f] mb-0.5 ${isExpanded ? "" : "truncate"}`}
+                          className={`text-base sm:text-[1.15rem] font-bold text-[#39265f] mb-0.5 break-words ${
+                            isExpanded ? "" : "line-clamp-2 sm:truncate"
+                          }`}
                           style={{ fontFamily: "Georgia, serif" }}
                         >
                           {item.title}
                         </h3>
-                        <p className={`text-sm text-[#5a4a75] ${isExpanded ? "" : "truncate"}`}>{item.message}</p>
+                        <p
+                          className={`text-sm text-[#5a4a75] break-words ${
+                            isExpanded ? "" : "line-clamp-2 sm:truncate"
+                          }`}
+                        >
+                          {item.message}
+                        </p>
                         {isExpanded && (
-                          <p className="text-sm font-bold text-[#39265f] mt-2">From: {item.office}</p>
+                          <p className="text-sm font-bold text-[#39265f] mt-2 break-words">
+                            From: {item.office}
+                          </p>
                         )}
                       </div>
                     </button>
 
                     {/* Right side: edit (only inside the 1-hour window) + relative time */}
-                    <div className={`shrink-0 flex items-center gap-2 text-[#39265f] ${isExpanded ? "self-start" : ""}`}>
+                    <div
+                      className={`shrink-0 flex items-center justify-end gap-2 pl-[52px] sm:pl-0 text-[#39265f] ${
+                        isExpanded ? "sm:self-start" : ""
+                      }`}
+                    >
                       {editable && (
                         <button
                           type="button"
                           aria-label={`Edit announcement: ${item.title}`}
                           onClick={() => openEdit(item)}
-                          className="p-1 rounded-md text-[#6d3f66] transition-transform hover:scale-110 hover:text-[#39265f] active:scale-95"
+                          className="p-1.5 sm:p-1 rounded-md text-[#6d3f66] transition-transform hover:scale-110 hover:text-[#39265f] active:scale-95"
                         >
                           <Pencil size={18} strokeWidth={2.5} />
                         </button>
                       )}
-                      <span className="text-sm font-bold">{timeAgo(item.created_at, now)}</span>
+                      <span className="text-xs sm:text-sm font-bold whitespace-nowrap">
+                        {timeAgo(item.created_at, now)}
+                      </span>
                     </div>
                   </div>
 
@@ -394,9 +418,12 @@ export default function ManageAnnouncementsPage() {
                       setDeleteError("");
                       setPendingDelete(item);
                     }}
-                    className="shrink-0 w-11 flex items-center justify-center rounded-xl bg-gradient-to-r from-[#efd9e7] to-[#f4e1eb] border border-[#d3bbcc] text-[#6d3f66] shadow-[0_2px_4px_rgba(0,0,0,0.05)] transition-colors hover:border-[#9b51e0] hover:text-[#39265f] active:scale-95"
+                    className="shrink-0 w-10 sm:w-11 flex items-center justify-center rounded-xl bg-gradient-to-r from-[#efd9e7] to-[#f4e1eb] border border-[#d3bbcc] text-[#6d3f66] shadow-[0_2px_4px_rgba(0,0,0,0.05)] transition-colors hover:border-[#9b51e0] hover:text-[#39265f] active:scale-95"
                   >
-                    <Trash size={22} strokeWidth={2} className="fill-[#FEEAEE] text-[#402A5D]"/>
+                    <Trash
+                      strokeWidth={2}
+                      className="h-5 w-5 sm:h-[22px] sm:w-[22px] fill-[#FEEAEE] text-[#402A5D]"
+                    />
                   </button>
                 </div>
               );
@@ -405,13 +432,15 @@ export default function ManageAnnouncementsPage() {
         )}
 
         {/* Edit-window note */}
-        <p className="mt-4 text-right text-sm font-bold text-[#39265f]">// edits are available for 1 hour only</p>
+        <p className="mt-4 text-right text-xs sm:text-sm font-bold text-[#39265f]">
+          edits are available for 1 hour only
+        </p>
       </div>
 
       {/* Create / edit dialog */}
       {editor && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#39265f]/40"
+          className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-[#39265f]/40"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setEditor(null);
           }}
@@ -421,12 +450,12 @@ export default function ManageAnnouncementsPage() {
             aria-modal="true"
             aria-labelledby="announcement-dialog-title"
             onSubmit={handleSave}
-            className="w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 rounded-2xl bg-[#FEEAEE] border border-[#d3bbcc] shadow-xl"
+            className="w-full max-w-xl max-h-[90dvh] lg:max-h-[90vh] overflow-y-auto overscroll-contain p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6 rounded-2xl bg-[#FEEAEE] border border-[#d3bbcc] shadow-xl"
           >
-            <div className="flex items-start justify-between gap-4 mb-4">
+            <div className="flex items-start justify-between gap-3 sm:gap-4 mb-4">
               <h2
                 id="announcement-dialog-title"
-                className="text-3xl font-semibold text-[#402A5D]"
+                className="text-xl sm:text-3xl font-semibold leading-tight text-[#402A5D]"
                 style={{ fontFamily: "Georgia, serif" }}
               >
                 {editor.mode === "create" ? "Make new announcement" : "Edit announcement"}
@@ -435,13 +464,13 @@ export default function ManageAnnouncementsPage() {
                 type="button"
                 aria-label="Close"
                 onClick={() => setEditor(null)}
-                className="p-1 rounded-md text-[#39265f] hover:bg-[#d8abca]/50"
+                className="shrink-0 p-1 rounded-md text-[#39265f] hover:bg-[#d8abca]/50"
               >
                 <X size={24} />
               </button>
             </div>
 
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-3.5 sm:gap-4">
               <label className="flex flex-col gap-1 text-sm font-bold text-[#39265f]">
                 Title
                 <input
@@ -482,14 +511,14 @@ export default function ManageAnnouncementsPage() {
                 <textarea
                   value={draftMessage}
                   onChange={(e) => setDraftMessage(e.target.value)}
-                  rows={6}
+                  rows={5}
                   maxLength={1000}
                   placeholder="Write the announcement students will see."
                   className={`resize-y font-normal ${FIELD_CLASS}`}
                 />
               </label>
 
-              <p className="text-sm text-[#5a4a75]">
+              <p className="text-xs sm:text-sm text-[#5a4a75]">
                 Posting as <span className="font-bold text-[#39265f]">{office}</span>.
                 {editor.mode === "create" && " You can edit it for 1 hour after posting."}
               </p>
@@ -501,18 +530,18 @@ export default function ManageAnnouncementsPage() {
               )}
             </div>
 
-            <div className="flex justify-end gap-3 mt-6">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 mt-5 sm:mt-6">
               <button
                 type="button"
                 onClick={() => setEditor(null)}
-                className="px-5 py-3 rounded-xl font-bold bg-[#D8ABCA] text-white shadow-sm hover:brightness-105 active:scale-95 transition"
+                className="w-full sm:w-auto px-5 py-3 rounded-xl font-bold bg-[#D8ABCA] text-white shadow-sm hover:brightness-105 active:scale-95 transition"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="px-5 py-3 rounded-xl font-bold text-white bg-[#39265f] shadow-md hover:brightness-110 active:scale-95 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full sm:w-auto px-5 py-3 rounded-xl font-bold text-white bg-[#39265f] shadow-md hover:brightness-110 active:scale-95 transition disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {saving
                   ? editor.mode === "create"
@@ -530,7 +559,7 @@ export default function ManageAnnouncementsPage() {
       {/* Delete confirmation dialog */}
       {pendingDelete && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#39265f]/40"
+          className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-[#39265f]/40"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setPendingDelete(null);
           }}
@@ -539,16 +568,16 @@ export default function ManageAnnouncementsPage() {
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="delete-dialog-title"
-            className="w-full max-w-md p-6 rounded-2xl bg-[#FEEAEE] border border-[#d3bbcc] shadow-xl"
+            className="w-full max-w-md p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6 rounded-2xl bg-[#FEEAEE] border border-[#d3bbcc] shadow-xl"
           >
             <h2
               id="delete-dialog-title"
-              className="text-2xl font-semibold text-[#402A5D]"
+              className="text-xl sm:text-2xl font-semibold text-[#402A5D]"
               style={{ fontFamily: "Georgia, serif" }}
             >
               Delete this announcement?
             </h2>
-            <p className="mt-2 text-[#5a4a75]">
+            <p className="mt-2 text-sm sm:text-base text-[#5a4a75] break-words">
               “{pendingDelete.title}” will be removed for all students. This can’t be undone.
             </p>
             {deleteError && (
@@ -556,12 +585,12 @@ export default function ManageAnnouncementsPage() {
                 {deleteError}
               </p>
             )}
-            <div className="flex justify-end gap-3 mt-6">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 mt-5 sm:mt-6">
               <button
                 type="button"
                 onClick={() => setPendingDelete(null)}
                 autoFocus
-                className="px-5 py-3 rounded-xl font-bold bg-[#D8ABCA] text-white shadow-sm hover:brightness-105 active:scale-95 transition"
+                className="w-full sm:w-auto px-5 py-3 rounded-xl font-bold bg-[#D8ABCA] text-white shadow-sm hover:brightness-105 active:scale-95 transition"
               >
                 Keep it
               </button>
@@ -569,7 +598,7 @@ export default function ManageAnnouncementsPage() {
                 type="button"
                 onClick={confirmDelete}
                 disabled={deleting}
-                className="px-5 py-3 rounded-xl font-bold text-white bg-[#b3202a] shadow-md hover:brightness-110 active:scale-95 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full sm:w-auto px-5 py-3 rounded-xl font-bold text-white bg-[#b3202a] shadow-md hover:brightness-110 active:scale-95 transition disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {deleting ? "Deleting..." : "Delete announcement"}
               </button>
