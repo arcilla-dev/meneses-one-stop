@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Eye, EyeOff } from "lucide-react";
@@ -48,6 +48,16 @@ export default function ResetPasswordPage() {
     digit: /[0-9]/.test(password),
     equality: confirmPassword.length > 0 && password === confirmPassword,
   };
+  
+  const svgRef = useRef<SVGSVGElement | null>(null);
+
+  useEffect(() => {
+    if (!visible) return;
+    const svg = svgRef.current;
+    if (svg && typeof svg.setCurrentTime === "function") {
+      svg.setCurrentTime(0);
+    }
+  }, [visible]);
 
   useEffect(() => {
     const id = setTimeout(() => setVisible(true), 50);
@@ -346,94 +356,106 @@ export default function ResetPasswordPage() {
             )}
           </FloatingPanel>
         </div>
-      </div>
+      
+        {/* Paper Plane flying along its trail — hidden on mobile, visible on lg+ */}
+        {visible && (
+          <div className="pointer-events-none hidden lg:block lg:absolute lg:left-0 lg:top-[-4%] lg:w-[78vw]">
+            <svg
+              ref={svgRef}
+              viewBox="0 0 1000 500"
+              width="1000"
+              height="500"
+              className="h-auto w-full overflow-visible"
+              aria-hidden="true"
+            >
+              <defs>
+                <mask
+                  id="trailMask"
+                  maskUnits="userSpaceOnUse"
+                  x="-100"
+                  y="-100"
+                  width="1300"
+                  height="800"
+                >
+                  <path
+                    d={flightPath}
+                    fill="none"
+                    stroke="white"
+                    strokeWidth="19"
+                    strokeLinecap="round"
+                    pathLength="1"
+                    strokeDasharray="1"
+                    strokeDashoffset="1"
+                  >
+                    <animate
+                      attributeName="stroke-dashoffset"
+                      values="1;0"
+                      begin="0.6s"
+                      dur="3.4s"
+                      fill="freeze"
+                      calcMode="spline"
+                      keyTimes="0;1"
+                      keySplines="0.4 0 0.2 1"
+                    />
+                  </path>
+                </mask>
+              </defs>
 
-      {/* Paper Plane flying along its trail — hidden on mobile, visible on lg+ */}
-      <div className="pointer-events-none hidden lg:block lg:absolute lg:left-0 lg:top-[-4%] lg:w-[78vw]">
-        <svg
-          viewBox="0 0 1000 500"
-          className="h-auto w-full overflow-visible"
-          aria-hidden="true"
-        >
-          <defs>
-            <mask id="trailMask" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1300" height="800">
+              {/* Dashed trail */}
               <path
                 d={flightPath}
                 fill="none"
                 stroke="white"
-                strokeWidth="19"
+                strokeOpacity="0.85"
+                strokeWidth="6"
                 strokeLinecap="round"
-                pathLength="1"
-                strokeDasharray="1"
-                strokeDashoffset="1"
-              >
-                <animate
-                  attributeName="stroke-dashoffset"
-                  from="1"
-                  to="0"
+                strokeDasharray="7 16"
+                mask="url(#trailMask)"
+              />
+
+              {/* Plane (bigger). Its final heading = the direction of the path's last segment */}
+              <g opacity="0">
+                <set attributeName="opacity" to="1" begin="0.6s" fill="freeze" />
+                <animateMotion
+                  path={flightPath}
                   begin="0.6s"
                   dur="3.4s"
                   fill="freeze"
+                  rotate="auto"
                   calcMode="spline"
+                  keyPoints="0;1"
                   keyTimes="0;1"
                   keySplines="0.4 0 0.2 1"
                 />
-              </path>
-            </mask>
-          </defs>
+                {/* Change rotate(0) if your plane image doesn't point right by default */}
+                <g transform="rotate(-5) scale(1.3)">
+                  <image
+                    href="/paper-plane.png"
+                    x="-120"
+                    y="-80"
+                    width="340"
+                    height="170"
+                    preserveAspectRatio="xMidYMid meet"
+                  />
+                </g>
+              </g>
+            </svg>
+          </div>
+        )}
 
-          {/* Dashed trail */}
-          <path
-            d={flightPath}
-            fill="none"
-            stroke="white"
-            strokeOpacity="0.85"
-            strokeWidth="6"
-            strokeLinecap="round"
-            strokeDasharray="7 16"
-            mask="url(#trailMask)"
-          />
+        {/* Tagline: hidden on mobile, pinned just left of the panel on lg+ */}
+        <div className="hidden lg:block lg:absolute lg:bottom-[9%] lg:right-[45%] lg:w-max lg:text-right lg:text-white lg:text-[clamp(1.5rem,4.2vw,5rem)]">
+          <div className={`${greatVibes.className} leading-none`}>
+            Recovery is
+          </div>
 
-          {/* Plane (bigger). Its final heading = the direction of the path's last segment */}
-          <g opacity="0">
-            <set attributeName="opacity" to="1" begin="0.6s" />
-            <animateMotion
-              path={flightPath}
-              begin="0.6s"
-              dur="3.4s"
-              fill="freeze"
-              rotate="auto"
-              calcMode="spline"
-              keyTimes="0;1"
-              keySplines="0.4 0 0.2 1"
-            />
-            {/* Change rotate(0) if your plane image doesn't point right by default */}
-            <g transform="rotate(-5) scale (1.3)">
-              <image
-                href="/paper-plane.png"
-                x="-120"
-                y="-80"
-                width="340"
-                height="170"
-                preserveAspectRatio="xMidYMid meet"
-              />
-            </g>
-          </g>
-        </svg>
-      </div>
+          <div className={`${greatVibes.className} leading-none`}>
+            One Step Away
+          </div>
 
-      {/* Tagline: hidden on mobile, pinned just left of the panel on lg+ */}
-      <div className="hidden lg:block lg:absolute lg:bottom-[9%] lg:right-[45%] lg:w-max lg:text-right lg:text-white lg:text-[clamp(1.5rem,4.2vw,5rem)]">
-        <div className={`${greatVibes.className} leading-none`}>
-          Recovery is
-        </div>
-
-        <div className={`${greatVibes.className} leading-none`}>
-          One Step Away
-        </div>
-
-        <div className={`${delaGothicOne.className} text-[1.1em] leading-none`}>
-          From Completion.
+          <div className={`${delaGothicOne.className} text-[1.1em] leading-none`}>
+            From Completion.
+          </div>
         </div>
       </div>
     </div>
