@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { Dancing_Script, Dela_Gothic_One, Great_Vibes } from "next/font/google";
 import { Eye, EyeOff } from "lucide-react";
@@ -39,6 +39,15 @@ export default function LoginPage() {
     message: string;
     type: "error" | "success";
   } | null>(null);
+
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  useEffect(() => {
+    if (!loginVisible) return;
+    const svg = svgRef.current;
+    if (svg && typeof svg.setCurrentTime === "function") {
+      svg.setCurrentTime(0);
+    }
+  }, [loginVisible]);
 
   useEffect(() => {
     if (!showLogin) return;
@@ -346,7 +355,10 @@ export default function LoginPage() {
           {loginVisible && (
             <div className="pointer-events-none hidden lg:block lg:absolute lg:left-0 lg:top-[-4%] lg:w-[78vw]">
               <svg
+                ref={svgRef}
                 viewBox="0 0 1000 500"
+                width="1000"
+                height="500"
                 className="h-auto w-full overflow-visible"
                 aria-hidden="true"
               >
@@ -371,8 +383,7 @@ export default function LoginPage() {
                     >
                       <animate
                         attributeName="stroke-dashoffset"
-                        from="1"
-                        to="0"
+                        values="1;0"
                         begin="0.6s"
                         dur="3.4s"
                         fill="freeze"
@@ -398,7 +409,7 @@ export default function LoginPage() {
 
                 {/* Plane (bigger). Its final heading = the direction of the path's last segment */}
                 <g opacity="0">
-                  <set attributeName="opacity" to="1" begin="0.6s" />
+                  <set attributeName="opacity" to="1" begin="0.6s" fill="freeze" />
                   <animateMotion
                     path={flightPath}
                     begin="0.6s"
@@ -406,6 +417,7 @@ export default function LoginPage() {
                     fill="freeze"
                     rotate="auto"
                     calcMode="spline"
+                    keyPoints="0;1"
                     keyTimes="0;1"
                     keySplines="0.4 0 0.2 1"
                   />
@@ -424,7 +436,6 @@ export default function LoginPage() {
               </svg>
             </div>
           )}
-
           {/* Tagline: hidden on mobile, pinned just left of the login card on lg+ */}
           <div className="hidden lg:block lg:absolute lg:bottom-[9%] lg:right-[45%] lg:w-max lg:text-right lg:text-white lg:text-[clamp(1.5rem,4.2vw,5rem)]">
             <div className={`${greatVibes.className} leading-none`}>
