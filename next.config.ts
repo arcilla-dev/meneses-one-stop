@@ -4,8 +4,10 @@ import { fileURLToPath } from "node:url";
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
+
 module.exports = {
-  allowedDevOrigins: ['10.79.93.145'],
+  //change this depending on the local host network you see after npm run dev
+  allowedDevOrigins: ['10.230.22.145'],
 }
 
 const nextConfig: NextConfig = {
